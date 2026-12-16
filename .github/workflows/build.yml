@@ -30,11 +30,15 @@ jobs:
           open -n build/Tomcoonery.app
           sleep 12
           screencapture -x shot-1.png
-          sleep 6
-          screencapture -x shot-2.png
           pgrep -x Tomcoonery && echo "still running"
+          pkill -x Tomcoonery; sleep 2
+          open ~ ; sleep 2
+          open -n build/Tomcoonery.app      # second run: no tour of the burrow, he goes out
           sleep 10
+          screencapture -x shot-2.png
+          sleep 12
           screencapture -x shot-3.png
+          pgrep -x Tomcoonery && echo "still running"
           log show --last 1m --predicate 'process == "Tomcoonery" AND (messageType == error OR messageType == fault)' --style compact | tail -20 || true
           for f in shot-1 shot-2 shot-3; do
             sips -Z 1100 -s format jpeg -s formatOptions 55 $f.png --out $f.jpg >/dev/null

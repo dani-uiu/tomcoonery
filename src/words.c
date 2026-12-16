@@ -1,5 +1,13 @@
 #include "words.h"
 
+#ifdef __APPLE__
+#define STARTUP_EN "At login"
+#define STARTUP_ES "Al iniciar"
+#else
+#define STARTUP_EN "With Windows"
+#define STARTUP_ES "Con Windows"
+#endif
+
 
 int lang;
 
@@ -9,7 +17,7 @@ static const char *const en[W_COUNT] = {
     [W_OPEN] = "Visit the burrow", [W_SNACK] = "Toss a snack", [W_BERRY] = "Strawberry", [W_DONUT] = "Donut", [W_COTTON] = "Cotton candy",
     [W_HOME] = "Send him home", [W_BACK] = "Call him back", [W_SOUND_ON] = "Sound", [W_SOUND_OFF] = "Sound", [W_QUIT] = "Goodbye",
     [W_CLOSET] = "Closet", [W_STASH] = "Stash", [W_FUR] = "Fur", [W_YARN] = "Yarn",
-    [W_SIZE] = "Size", [W_SOUND] = "Sound", [W_MISCHIEF] = "Mischief", [W_STARTUP] = "With Windows", [W_LANGUAGE] = "Language",
+    [W_SIZE] = "Size", [W_SOUND] = "Sound", [W_MISCHIEF] = "Mischief", [W_STARTUP] = STARTUP_EN, [W_LANGUAGE] = "Language",
     [W_NAME_HINT] = "Click the sign to rename him",
     [W_SIZE_N] = "Small", "Medium", "Large", "Huge",
     [W_SOUND_N] = "Off", "Soft", "Loud",
@@ -46,7 +54,7 @@ static const char *const es[W_COUNT] = {
     [W_OPEN] = "Visitar la madriguera", [W_SNACK] = "Aventar un antojito", [W_BERRY] = "Fresa", [W_DONUT] = "Dona", [W_COTTON] = "Algodón de azúcar",
     [W_HOME] = "Mandarlo a casa", [W_BACK] = "Llamarlo de vuelta", [W_SOUND_ON] = "Sonido", [W_SOUND_OFF] = "Sonido", [W_QUIT] = "Adiós",
     [W_CLOSET] = "Clóset", [W_STASH] = "Botín", [W_FUR] = "Pelaje", [W_YARN] = "Estambre",
-    [W_SIZE] = "Tamaño", [W_SOUND] = "Sonido", [W_MISCHIEF] = "Travesura", [W_STARTUP] = "Con Windows", [W_LANGUAGE] = "Idioma",
+    [W_SIZE] = "Tamaño", [W_SOUND] = "Sonido", [W_MISCHIEF] = "Travesura", [W_STARTUP] = STARTUP_ES, [W_LANGUAGE] = "Idioma",
     [W_NAME_HINT] = "Haz clic en el letrero para renombrarlo",
     [W_SIZE_N] = "Chico", "Mediano", "Grande", "Enorme",
     [W_SOUND_N] = "Apagado", "Bajito", "Fuerte",
