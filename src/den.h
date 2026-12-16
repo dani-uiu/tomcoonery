@@ -10,6 +10,7 @@ void den_open_later(float secs);
 void den_close(void);
 void den_tick(float dt);
 bool den_is_open(void);
+void den_snow(bool on);                 // winter, and you have seasons on: snow on the grass
 
 // input from the platform, in art pixels from the window's top-left corner
 void den_mouse_move(float x, float y);

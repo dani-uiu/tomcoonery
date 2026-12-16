@@ -1,0 +1,177 @@
+#include "sky.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SNOW   0xFFFBF6EAu
+#define SNOW2  0xFFE8EEF2u
+#define ICE    0xFFC4E0E0u
+#define ICE2   0xFF93BCC4u
+#define FLAKES 220
+
+typedef struct { float x, y, v, w; int k; } Flake;      // screen pixels; v in art pixels a second
+enum { O_SNOWMAN, O_ICE, O_BALL, O_SPLAT };
+typedef struct { int kind; intptr_t on; float dx, dy, dx1, life, t; float x, y, x1, y1; bool flip; } Thing;
+
+static const World *world;
+static int S = 2;
+static bool falling, season;
+static float depth, until, next_snow = 20, clock;
+static Flake flake[FLAKES]; static int nflake;
+static Thing thing[8]; static int nthing;
+static unsigned seed = 12345;
+
+static float frand(float a, float b) { seed = seed * 1103515245u + 12345u; return a + (b - a) * ((seed >> 8) & 0xFFFF) / 65535.f; }
+
+static bool screens(float *x0, float *y0, float *x1, float *y1) {
+    if (!world || !world->mons) return false;
+    *x0 = *y0 = 1e9f; *x1 = *y1 = -1e9f;
+    for (int i = 0; i < world->mons; i++) {
+        const Area *m = &world->mon[i];
+        *x0 = fminf(*x0, m->x0); *y0 = fminf(*y0, m->y0); *x1 = fmaxf(*x1, m->x1); *y1 = fmaxf(*y1, m->y1);
+    }
+    return true;
+}
+static bool on_a_screen(float x, float y) {
+    for (int i = 0; i < world->mons; i++) { const Area *m = &world->mon[i]; if (x >= m->x0 && x < m->x1 && y >= m->y0 - 40 && y < m->y1) return true; }
+    return false;
+}
+static Flake new_flake(float y) {
+    float x0, y0, x1, y1; screens(&x0, &y0, &x1, &y1);
+    Flake f = { frand(x0, x1), y < 0 ? y0 - frand(4, 30) * S : y, frand(7, 16), frand(0, 6.28f), (int)frand(0, 3.99f) };
+    return f;
+}
+static int wanted(void) {                              // about one flake for every 1500 art pixels of screen
+    float a = 0;
+    for (int i = 0; i < world->mons; i++) a += (world->mon[i].x1 - world->mon[i].x0) * (world->mon[i].y1 - world->mon[i].y0);
+    int n = (int)(a / (S * S) / 1500); return n > FLAKES ? FLAKES : n;
+}
+
+// where a thing tied to a window is now; false once the window is gone
+static bool locate(Thing *o) {
+    if (o->kind == O_BALL || o->kind == O_SPLAT) return true;
+    if (!o->on) { o->x = o->dx; o->y = o->dy; o->x1 = o->dx1; return true; }
+    Area r;
+    if (!world->window || !world->window(o->on, &r)) return false;
+    o->x = r.x0 + o->dx; o->y = r.y0 + o->dy; o->x1 = r.x0 + o->dx1;
+    return true;
+}
+static void add(Thing o) {
+    if (nthing == 8) { memmove(thing, thing + 1, sizeof thing[0] * 7); nthing = 7; }
+    thing[nthing++] = o;
+}
+static Thing anchored(int kind, intptr_t on, float x, float y, float x1) {
+    Thing o = { kind, on, x, y, x1, 1e9f, 0, x, y, x1, y, false };
+    Area r;
+    if (on && world && world->window && world->window(on, &r)) { o.dx = x - r.x0; o.dy = y - r.y0; o.dx1 = x1 - r.x0; }
+    return o;
+}
+
+void sky_snowman(intptr_t on, float x, float y, bool flip) { Thing o = anchored(O_SNOWMAN, on, x, y, x); o.flip = flip; add(o); }
+void sky_ice(intptr_t on, float x0, float x1, float y, float secs) { Thing o = anchored(O_ICE, on, x0, y, x1); o.life = secs; add(o); }
+void sky_throw(float x0, float y0, float x1, float y1) { add((Thing){ O_BALL, 0, 0, 0, 0, .55f, 0, x0, y0, x1, y1, false }); }
+
+bool sky_snowing(void) { return falling; }
+float sky_depth(void) { return depth; }
+bool sky_awake(void) { return falling || depth > 0 || nflake || nthing; }
+
+void sky_tick(const World *w, bool on, int scale, float dt) {
+    world = w; S = scale < 1 ? 1 : scale; season = on; clock += dt;
+    if (!season) { falling = false; next_snow = fminf(next_snow, 20); }
+    else if (falling) { if ((until -= dt) <= 0) { falling = false; next_snow = frand(10, 35) * 60; } }
+    else if ((next_snow -= dt) <= 0) { falling = true; until = frand(90, 200); }
+
+    // snow settles while it falls and melts slowly after; faster if you turned it off
+    if (falling) depth = fminf(depth + dt * .03f, 3.5f);
+    else depth = fmaxf(depth - dt * (season ? 1 / 150.f : 1 / 4.f), 0);
+
+    int want = falling ? wanted() : 0;
+    while (nflake < want) flake[nflake++] = new_flake(nflake < want / 2 && clock < 2 ? -1 : -1);
+    for (int i = 0; i < nflake; i++) {
+        Flake *f = &flake[i];
+        f->y += f->v * S * dt;
+        float x0, y0, x1, y1; screens(&x0, &y0, &x1, &y1);
+        if (f->y > y1) { if (i < want) *f = new_flake(-1); else { flake[i--] = flake[--nflake]; } }
+    }
+    if (!season && nflake) nflake = 0;
+
+    for (int i = 0; i < nthing; i++) {
+        Thing *o = &thing[i];
+        o->t += dt;
+        bool gone = !locate(o) || o->t > o->life;
+        if (o->kind == O_BALL && o->t >= o->life) { o->kind = O_SPLAT; o->t = 0; o->life = 1.6f; o->x = o->x1; o->y = o->y1; gone = false; }
+        if (o->kind == O_SNOWMAN && depth <= 0) gone = true;
+        if (gone) { memmove(o, o + 1, sizeof *o * (nthing - i - 1)); nthing--; i--; }
+    }
+}
+
+// ---- drawing ----
+
+static Canvas *dst; static float ox, oy;
+static void dot(float sx, float sy, u32 v) {           // a screen point, as an art pixel
+    int x = (int)floorf((sx - ox) / S), y = (int)floorf((sy - oy) / S);
+    if (x >= 0 && y >= 0 && x < dst->w && y < dst->h) dst->px[y * dst->w + x] = v;
+}
+static Pal pal;
+static void stamp(const char *art, float sx, float bottom, bool flip) {  // centred on sx, standing on bottom, with an ink outline
+    int w, h; sprite_size(art, &w, &h);
+    static u32 px[40 * 40]; Canvas t = { w + 2, h + 2, px };
+    if (t.w > 40 || t.h > 40) return;
+    clear(&t); sprite(&t, art, 1, 1, &pal, flip); outline(&t, INK);
+    int x0 = (int)floorf((sx - ox) / S) - t.w / 2, y0 = (int)floorf((bottom - oy) / S) - t.h + 1;
+    for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) {
+        u32 v = t.px[y * t.w + x]; int cx = x0 + x, cy = y0 + y;
+        if (v && cx >= 0 && cy >= 0 && cx < dst->w && cy < dst->h) dst->px[cy * dst->w + cx] = v;
+    }
+}
+static bool standing(const Thing *o, float x) {         // the spot is still the top of that window, not hidden behind another
+    for (int i = 0; i < world->ledges; i++) {
+        const Ledge *l = &world->ledge[i];
+        if (l->id == o->on && fabsf(l->y - o->y) < 2 && x >= l->x0 && x <= l->x1) return true;
+    }
+    return false;
+}
+
+void sky_draw(Canvas *c, float x0, float y0, int scale) {
+    if (!world) return;
+    dst = c; ox = x0; oy = y0; S = scale;
+    if (!pal.c['W']) { Look l = { 0 }; rig_palette(&pal, &l); }
+    // caps along every window top he could stand on
+    if (depth > 0) for (int i = 0; i < world->ledges; i++) {
+        const Ledge *l = &world->ledge[i];
+        int a0 = (int)ceilf(l->x0 / S), a1 = (int)floorf(l->x1 / S);
+        for (int a = a0; a < a1; a++) {
+            float u = a - l->wx / S;                          // steady while the window moves
+            float h = depth + sinf(u * .45f) * .8f + sinf(u * 1.3f) * .5f;
+            if (a - a0 < 3 || a1 - a < 3) h *= .5f;
+            int n = (int)roundf(h);
+            for (int j = 0; j < n; j++) dot(a * S + .5f, l->y - (j + 1) * S + .5f, j == n - 1 ? SNOW : SNOW2);
+        }
+    }
+    for (int i = 0; i < nthing; i++) {
+        const Thing *o = &thing[i];
+        switch (o->kind) {
+        case O_SNOWMAN: if (standing(o, o->x)) stamp(ART_SNOWMAN, o->x, o->y, o->flip); break;
+        case O_ICE:
+            for (float x = o->x; x < o->x1; x += S) if (standing(o, x)) {
+                int a = (int)(x / S);
+                dot(x, o->y - 2 * S + .5f, (a % 23) < 6 ? SNOW : ICE); dot(x, o->y - S + .5f, ICE2);
+            }
+            break;
+        case O_BALL: {
+            float k = o->t / o->life;
+            stamp(ART_SNOWBALL, o->x + (o->x1 - o->x) * k, o->y + (o->y1 - o->y) * k - sinf(k * 3.14159f) * 12 * S + 3 * S, false);
+            break;
+        }
+        case O_SPLAT: stamp(ART_SPLAT, o->x, o->y + 6 * S, false); break;
+        }
+    }
+    for (int i = 0; i < nflake; i++) {
+        const Flake *f = &flake[i];
+        float x = f->x + sinf(clock * 1.3f + f->w) * 3 * S;
+        if (!on_a_screen(x, f->y)) continue;
+        if (f->k == 0 && i % 4 == 0) {                   // a few big ones
+            dot(x - S, f->y - S, SNOW); dot(x + S, f->y - S, SNOW); dot(x, f->y, SNOW); dot(x - S, f->y + S, SNOW); dot(x + S, f->y + S, SNOW);
+        } else dot(x, f->y, SNOW);
+    }
+}

@@ -2,8 +2,10 @@
 // and shows what he draws in small windows that float above everything else.
 #import "mac.h"
 #include <math.h>
+#include <stdlib.h>
 #include <time.h>
 #include "../pet.h"
+#include "../sky.h"
 #include "../sound.h"
 #include "../save.h"
 #include "../words.h"
@@ -87,6 +89,30 @@ static bool layer_solid_at(Layer *l, NSPoint p) {
     return false;
 }
 
+// ---- snow ---------------------------------------------------------------------------
+// One click-through panel over each screen, just under his.
+
+static Layer *sky_layer[8]; static int sky_n; static u32 *sky_px[8]; static int sky_size[8];
+static void sky_hide(void) { for (int i = 0; i < sky_n; i++) layer_hide(sky_layer[i]); }
+static void sky_show(int S) {
+    for (int i = 0; i < world.mons; i++) {
+        if (i >= sky_n) { sky_layer[i] = layer_new(NO); sky_n = i + 1; }
+        Layer *l = sky_layer[i]; Area m = world.mon[i];
+        int w = (int)ceilf((m.x1 - m.x0) / S), h = (int)ceilf((m.y1 - m.y0) / S);
+        if (w * h > sky_size[i]) { free(sky_px[i]); sky_px[i] = malloc((size_t)w * h * 4); sky_size[i] = w * h; }
+        Canvas c = { w, h, sky_px[i] };
+        clear(&c);
+        sky_draw(&c, m.x0, m.y0, S);
+        CGImageRef img = mac_image(c.px, w, 0, 0, w, h);
+        [l->win setFrame:mac_to_cocoa(m.x0, m.y0, w * S, h * S) display:NO];
+        l->view.frame = NSMakeRect(0, 0, w * S, h * S);
+        [l->view showImage:img];
+        CGImageRelease(img);
+        if (!l->shown) { l->shown = YES; [l->win orderWindow:NSWindowBelow relativeTo:pet_layer->win.windowNumber]; }
+    }
+    for (int i = world.mons; i < sky_n; i++) layer_hide(sky_layer[i]);
+}
+
 // ---- the world as he sees it ----------------------------------------------------
 
 static NSRect fronts[256]; static int nfront;
@@ -162,6 +188,9 @@ static void look_around(void) {
         NSRect r; if (furniture(d, &r)) on_window(r, [d[(id)kCGWindowNumber] intValue]);
     }
     time_t t = time(0); struct tm lt; localtime_r(&t, &lt); world.hour = lt.tm_hour;
+    pet.winter = twin.winter = winter_on(lt.tm_mon + 1, lt.tm_mday) || getenv("TOMCOONERY_WINTER");   // the variable is for trying it out in July
+    pet.snow = twin.snow = pet.winter && save.seasons;
+    den_snow(pet.snow);
 }
 
 static int scale_at(void) {
@@ -186,16 +215,12 @@ static bool someone_presenting(void) {
 // ---- him ---------------------------------------------------------------------
 
 static void sfx(int id) { sound_play(id, save.volume); }
-static void got(int k) {
-    if (k >= LOOT) { save.hats |= 1u << (k - LOOT); pet.hats_owned = save.hats; }
-    else if (save.loot[k] < 9999) save.loot[k]++;
-    save_write();
-}
+static void got(int k) { save_got(k); pet.hats_owned = save.hats; pet.furn_owned = save.furniture; }
 static void got_hat(int h) { if (!(save.hats >> h & 1)) { save.hats |= 1u << h; pet.hats_owned = save.hats; save_write(); } }
 static void summon(void);
 
 static void dress(void) {
-    pet.look = save.look; pet.mischief = save.mischief; pet.cotton = save.cotton; pet.hats_owned = save.hats; pet.rare_seen = save.rare_seen;
+    pet.look = save.look; pet.mischief = save.mischief; pet.cotton = save.cotton; pet.hats_owned = save.hats; pet.furn_owned = save.furniture; pet.rare_seen = save.rare_seen;
     twin.look = save.look;
 }
 
@@ -315,7 +340,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
 
 @interface App : NSObject <NSApplicationDelegate> @end
 @implementation App {
-    double last, next_look, next_draw, next_busy, next_save;
+    double last, next_look, next_draw, next_sky, next_busy, next_save;
     id activity;
 }
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
@@ -371,7 +396,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
     if (t >= next_busy) {
         next_busy = t + 1;
         bool busy = someone_presenting();
-        if (busy != paused) { paused = busy; if (busy) { layer_hide(pet_layer); layer_hide(twin_layer); layer_hide(snack_layer); } }
+        if (busy != paused) { paused = busy; if (busy) { layer_hide(pet_layer); layer_hide(twin_layer); layer_hide(snack_layer); sky_hide(); } }
     }
     bool still = pet_still(&pet) && !twin_on && !den_is_open() && !grabbing;
     if (!paused) {
@@ -379,6 +404,8 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
         if (t >= next_look) { next_look = t + (still ? .5 : .125); look_around(); }
         int S = scale_at();
         if (S != pet.S && pet.on != OFF) pet.S = twin.S = S;
+        sky_tick(&world, pet.snow, pet.S, dt);
+        pet.snowing = twin.snowing = sky_snowing(); pet.snow_depth = twin.snow_depth = sky_depth();
         pet_tick(&pet, &world, dt);
         save.cotton = pet.cotton; save.rare_seen = pet.rare_seen;
         if (twin_on) { pet_tick(&twin, &world, dt); if (twin.hidden) { twin_on = false; layer_hide(twin_layer); pet.other = 0; } }
@@ -389,6 +416,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
             if (twin_on) show(&twin, twin_layer);
             show_snack();
         } else { glide(&pet, pet_layer); if (twin_on) glide(&twin, twin_layer); }
+        if (t >= next_sky) { next_sky = t + 1 / 15.0; if (sky_awake()) sky_show(pet.S); else sky_hide(); }
         bool solid = pressed || layer_solid_at(pet_layer, cp);
         if (pet_layer->win.ignoresMouseEvents == solid) pet_layer->win.ignoresMouseEvents = !solid;
     }
@@ -397,7 +425,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
     if (t >= next_save) { next_save = t + 300; save_write(); }
     if (!running) { save_write(); sound_stop(); [NSApp terminate:nil]; return; }
 
-    double wait = paused ? .5 : den_is_open() || menu_is_open() ? 1 / 30.0 : still ? .1 : 1 / 60.0;
+    double wait = paused ? .5 : den_is_open() || menu_is_open() ? 1 / 30.0 : still ? (sky_awake() ? 1 / 15.0 : .1) : 1 / 60.0;
     NSTimer *timer = [NSTimer timerWithTimeInterval:wait target:self selector:@selector(tick) userInfo:nil repeats:NO];
     timer.tolerance = wait / 10;
     [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];

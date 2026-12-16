@@ -274,7 +274,7 @@ static void tick(Pet *p, const World *w, float dt) {
     switch (p->act) {
     case A_WALK: case A_CHASE: case A_HEIST: ang = p->run ? 3.3f : 3.5f + sinf(p->phase) * .12f; curl = p->run ? .1f : .16f; break;
     case A_SLEEP: ang = 2.8f; curl = -.03f; break;
-    case A_SIT: case A_FISH: ang = 3.3f + sinf(p->clock * 1.3f) * .08f; curl = .12f + sinf(p->clock * 1.3f) * .1f; break;
+    case A_SIT: case A_FISH: case A_COCOA: case A_KNIT: case A_READ: case A_GUITAR: case A_SLED: ang = 3.3f + sinf(p->clock * 1.3f) * .08f; curl = .12f + sinf(p->clock * 1.3f) * .1f; break;
     case A_HELD: ang = 1.9f; curl = -.04f; break;
     case A_PETTED: ang = 3.4f + sinf(p->clock * 7) * .2f; curl = .22f; break;
     case A_CLIMB: ang = 2.2f; curl = .12f; break;

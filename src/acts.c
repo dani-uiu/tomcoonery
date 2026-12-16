@@ -1,7 +1,9 @@
 // What he does all day. Every act is a little scene: acts_begin() sets it up,
 // acts_tick() plays it, and anything may interrupt it at any point.
 #include "pet.h"
+#include "sky.h"
 #include <math.h>
+#include <string.h>
 
 #define PI 3.14159265f
 #define G 520.f
@@ -92,17 +94,32 @@ static bool find_wall(Pet *p, const World *w, float *wx, int *dir, Ledge *top) {
 
 // ---- deciding what to do --------------------------------------------------
 
-const char *thing_art(int k) { return k >= LOOT ? hats[k - LOOT].art : loot_art[k]; }
+const char *thing_art(int k) {
+    if (k >= THING_FURN) return furn_art[k - THING_FURN];
+    return k >= THING_HAT ? hats[k - THING_HAT].art : loot_art[k];
+}
+
+bool winter_on(int month, int day) { return month == 12 ? day >= 21 : month <= 2 || (month == 3 && day <= 20); }
+
+static bool winter_hat(int h) { return h >= HAT_EARMUFFS && h <= HAT_ANTLERS; }
+static bool winter_loot(int k) { return k >= LOOT_MITTEN && k <= LOOT_ICICLE; }
+static bool winter_furn(int f) { return f == F_PINE || f == F_LIGHTS; }
 
 int loot_pick(Pet *p) {
     // now and then it is a hat he has not got yet
     if (rnd(p, 0, 1) < .3f) {
         int k = (int)rnd(p, 1, HATS);
         for (int i = 0; i < HATS; i++, k = k % (HATS - 1) + 1)
-            if (k != HAT_PIGEON && !(p->hats_owned >> k & 1)) return LOOT + k;
+            if (k != HAT_PIGEON && !(p->hats_owned >> k & 1) && (p->winter || !winter_hat(k))) return THING_HAT + k;
+    }
+    // or something for the burrow
+    if (rnd(p, 0, 1) < .15f) {
+        int k = (int)rnd(p, 0, FURNS);
+        for (int i = 0; i < FURNS; i++, k = (k + 1) % FURNS)
+            if (furn_art[k] && !(p->furn_owned >> k & 1) && (p->winter || !winter_furn(k))) return THING_FURN + k;
     }
     int k;
-    do k = (int)rnd(p, 0, LOOT); while (k >= LOOT || k == LOOT_CURSOR || k == LOOT_MOON);   // those two have their own stories
+    do k = (int)rnd(p, 0, LOOT); while (k >= LOOT || k == LOOT_CURSOR || k == LOOT_MOON || (!p->winter && winter_loot(k)));   // those two have their own stories
     return k;
 }
 
@@ -149,6 +166,7 @@ void acts_choose(Pet *p, const World *w) {
     float wx = 0; int wd = 1; Ledge top = {0};
     bool wall = find_wall(p, w, &wx, &wd, &top);
     float m = p->mischief == CALM ? .3f : p->mischief == MENACE ? 2.3f : 1;
+    float wide = p->at.x1 - p->at.x0;
     struct { Act a; float k; } o[] = {
         { A_IDLE, 24 }, { A_WALK, 30 }, { A_SIT, up ? 13 : 7 }, { A_SLEEP, nt ? 15 : 4 }, { A_SCRATCH, 2 }, { A_TAIL, 1.5f }, { A_STRETCH, 4 },
         { A_SNEEZE, 1.2f }, { A_LAPTOP, nt ? 1 : 3 }, { A_CAMP, nt && p->at.x1 - p->at.x0 > 110 * S ? 3 : 0 },
@@ -156,6 +174,12 @@ void acts_choose(Pet *p, const World *w) {
         { A_BALLOON, above ? 11 : 0 }, { A_JUMP_PREP, up && below ? 5 : 0 }, { A_CLIMB, wall ? 5 : 0 },
         { A_SWEEP, 2.5f * m }, { A_KNOCK, up ? 6 * m : 0 }, { A_PEEK, up ? 7 * m : 0 }, { A_BOX, 4 * m }, { A_DANCE, 2 * m },
         { A_RUMMAGE, p->loot_cool <= 0 ? (m > 1 ? 30 : 16) : 0 },
+        { A_SNOWLOOK, p->snow && p->snowing ? 6 : 0 },
+        { A_SNOWMAN, p->snow && p->snow_depth >= 2 && wide > 130 * S ? 3 : 0 },
+        { A_SKATE, p->snow && wide > 130 * S ? 2 : 0 },
+        { A_SNOWBALL, p->snow && p->snow_depth >= 1 && cursor_near(p, w, 320) ? 3 * m : 0 },
+        { A_SLED, p->snow && p->snow_depth >= 1 && wide > 170 * S ? 3 : 0 },
+        { A_COCOA, p->winter ? 4 : 1 }, { A_KNIT, 2.5f }, { A_READ, 3 }, { A_PAINT, 2 }, { A_GUITAR, 2 }, { A_SCOPE, nt ? 2.5f : 0 },
     };
     int n = sizeof o / sizeof *o; float sum = 0;
     for (int i = 0; i < n; i++) {
@@ -167,7 +191,9 @@ void acts_choose(Pet *p, const World *w) {
     for (int i = 0; i < n; i++) { if (r < o[i].k) { a = o[i].a; break; } r -= o[i].k; }
 
     static const float rest[ACTS] = { [A_KNOCK] = 420, [A_PEEK] = 360, [A_BOX] = 480, [A_DANCE] = 600, [A_LAPTOP] = 300, [A_CAMP] = 1200,
-                                      [A_FISH] = 420, [A_SWEEP] = 240, [A_SNEEZE] = 300, [A_TAIL] = 600, [A_CLIMB] = 90 };
+                                      [A_FISH] = 420, [A_SWEEP] = 240, [A_SNEEZE] = 300, [A_TAIL] = 600, [A_CLIMB] = 90,
+                                      [A_SNOWLOOK] = 900, [A_SNOWMAN] = 1500, [A_SKATE] = 600, [A_SNOWBALL] = 300, [A_SLED] = 400, [A_COCOA] = 600,
+                                      [A_KNIT] = 900, [A_READ] = 600, [A_PAINT] = 900, [A_GUITAR] = 600, [A_SCOPE] = 900 };
     p->cool[a] = rest[a] * (p->mischief == MENACE ? .6f : 1);
     switch (a) {
     case A_WALK: {
@@ -178,6 +204,8 @@ void acts_choose(Pet *p, const World *w) {
     case A_BALLOON: travel(p, above, rnd(p, above->x0, above->x1)); break;
     case A_JUMP_PREP: travel(p, below, clampf(p->x + rnd(p, -160, 160) * S, below->x0, below->x1)); break;
     case A_CLIMB: p->goal = top; p->goalx = wx; walk_to(p, wx - wd * 16 * S, A_CLIMB, false); break;   // his head is 16 wide that way
+    case A_SKATE: walk_to(p, clampf(p->x, p->at.x0 + 60 * S, p->at.x1 - 60 * S), A_SKATE, false); break;   // room to glide both ways
+    case A_SLED: walk_to(p, p->x - p->at.x0 < p->at.x1 - p->x ? p->at.x0 + 12 * S : p->at.x1 - 12 * S, A_SLED, false); break;   // the near end first
     case A_RUMMAGE: p->sneak = true; walk_to(p, clampf(rnd(p, p->at.x0, p->at.x1), p->x - 160 * S, p->x + 160 * S), A_RUMMAGE, false); break;
     default: pet_start(p, a);
     }
@@ -194,8 +222,9 @@ void acts_begin(Pet *p, const World *w) {
         [A_HEIST] = {4,4}, [A_PICK] = {.7f,.7f}, [A_WASH] = {3,3}, [A_EAT] = {2.4f,2.4f}, [A_GONE] = {4.6f,4.6f},
         [A_TAIL] = {3.6f,3.6f}, [A_BOW] = {2.2f,2.2f},
         [A_TINY] = {5.5f,5.5f}, [A_PIGEON] = {12,12}, [A_UFO] = {9,9}, [A_REFUND] = {30,30}, [A_SUIT] = {120,120}, [A_TWIN] = {40,40},
+        [A_SNOWLOOK] = {6,6}, [A_SNOWMAN] = {9.5f,9.5f}, [A_SKATE] = {10,18}, [A_SNOWBALL] = {4.2f,4.2f}, [A_SLED] = {60,60}, [A_COCOA] = {15,35},
+        [A_KNIT] = {20,45}, [A_READ] = {20,50}, [A_PAINT] = {12,20}, [A_GUITAR] = {10,20}, [A_SCOPE] = {15,30},
     };
-    (void)w;
     if (p->dur > 0) return;
     p->dur = rnd(p, len[p->act][0], len[p->act][1]);
     if (p->act != A_FALL && p->act != A_UMBRELLA) p->vx = p->vy = 0;
@@ -209,6 +238,15 @@ void acts_begin(Pet *p, const World *w) {
     case A_UFO: p->sfx(SFX_UFO); break;
     case A_PAWS: bubble(p, ART_SYM_DOTS, 2); break;
     case A_AWAY: p->hidden = true; break;
+    case A_SNOWMAN: {                                   // he builds it on the side with more room
+        float S = p->S;
+        p->dir = p->at.x1 - p->x > p->x - p->at.x0 ? 1 : -1;
+        if ((p->dir > 0 ? p->at.x1 - p->x : p->x - p->at.x0) < 70 * S) p->dur = .1f;
+        break;
+    }
+    case A_SLED: p->dir = p->x - p->at.x0 < p->at.x1 - p->x ? 1 : -1; p->sfx(SFX_SWISH); break;
+    case A_SNOWBALL: p->dir = w->cx < p->x ? -1 : 1; break;
+    case A_SCOPE: case A_PAINT: if ((p->dir > 0 ? p->at.x1 - p->x : p->x - p->at.x0) < 40 * p->S) p->dir = -p->dir; break;
     default: break;
     }
 }
@@ -255,6 +293,22 @@ static void pop(Pet *p) {
     p->sfx(SFX_POP);
     for (int i = 0; i < 5; i++) emit(p, ART_CRUMB, 6, -50, rnd(p, -40, 40), rnd(p, -50, 10), 200, .5f);
     p->goalx = 0; fall(p, 0, 0);
+}
+
+// The easel with the picture painted as far as k (0..1): the canvas fills in from the top.
+static const char *easel(float k) {
+    static char stage[4][600];
+    int n = k < .25f ? 0 : k < .5f ? 1 : k < .75f ? 2 : 3;
+    if (!stage[0][0]) for (int s = 0; s < 4; s++) {
+        strncpy(stage[s], ART_EASEL, sizeof stage[s] - 1);
+        int row = 0, col = 0, painted = 3 + s * 9 / 4;      // rows 3..11 are the picture
+        for (char *c = stage[s]; *c; c++) {
+            if (*c == '\n') { row++; col = 0; continue; }
+            if (row >= painted && row <= 11 && col >= 3 && col <= 17 && *c != '.') *c = 'W';
+            col++;
+        }
+    }
+    return k >= 1 ? ART_EASEL : stage[n];
 }
 
 // ---- the scenes -----------------------------------------------------------
@@ -739,6 +793,129 @@ void acts_tick(Pet *p, const World *w, float dt) {
         if (p->dir > 0 ? p->x > f->x1 + 30 * S : p->x < f->x0 - 30 * S) { p->hat_over = -1; p->suit = false; p->x = (f->x0 + f->x1) / 2; pet_start(p, A_AWAY); p->hidden = true; }
         return;
     }
+    // ---- winter ----
+    case A_SNOWLOOK:                                    // it's snowing. it's SNOWING
+        if (t < 2.5f) { q->looky = -1; q->lookx = 1; q->head.y = -1; q->eyes = EYE_WIDE; hands(q, 6, -14 - sinf(c * 6) * 3, -6, -14 - cosf(c * 6) * 3); }
+        else {
+            q->eyes = EYE_HAPPY; q->mouth = MOUTH_O; hands(q, 6, -20, -6, -20); q->looky = -1;
+            if (every(p, .5f, dt)) emit(p, ART_FLAKE2, rnd(p, -4, 4), -40, 0, 8, 0, .6f);
+        }
+        break;
+    case A_SNOWMAN: {
+        const char *man = ART_SNOWMAN;
+        if (t < 3) {                                    // rolls the first ball along, and it grows
+            stride(p, dt, 10, 9); q->lean = 2; hands(q, 11, -7, 10, -6); q->hands_front = true; q->eyes = EYE_SQUINT;
+            p->x = keep_on(p, p->x, 30);
+            front(p, t < 1 ? ART_SNOWBALL_S : t < 2 ? ART_SNOWBALL_M : ART_SNOWBALL, 13, 0);
+            if (every(p, .4f, dt)) emit(p, ART_FLAKE3, 14, -1, -8, -14, 80, .4f);
+        } else if (t < 7) {                             // the base, the body, then the head and the arms
+            int from = t < 4 ? 18 : t < 5 ? 9 : 0;
+            for (int i = 0; i < from; i++) man = strchr(man, '\n') + 1;
+            back(p, man, 22, 0);
+            q->hands_front = true; q->lookx = 1;
+            if (t < 5) { hands(q, 10, -14 - sinf(c * 9) * 2, 8, -12); q->eyes = EYE_HAPPY; if (every(p, .4f, dt)) emit(p, ART_FLAKE2, 14, -10, 10, -20, 80, .5f); }
+            else { hands(q, 9, -26, -5, -10); q->looky = -1; if (t < 6) hold(p, ART_CARROT, 12, -26); }
+        } else {                                        // steps back to admire it
+            back(p, man, 22, 0);
+            if (!p->step) { p->step = 1; p->sfx(SFX_TADA); for (int i = 0; i < 3; i++) emit(p, ART_STAR, 18 + i * 6, -34, (i - 1) * 8, -14, 0, .8f); }
+            q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; hands(q, 7, -18, -7, -18); q->lookx = 1;
+        }
+        if (t < d) return;
+        sky_snowman(p->on, p->x + p->dir * 22 * S, p->y, p->dir < 0);   // it stays when he goes
+        break;
+    }
+    case A_SKATE: {
+        if (!p->step) { p->step = 1; p->aux = p->x; sky_ice(p->on, p->x - 60 * S, p->x + 60 * S, p->y, d + 1); }
+        float u = t / 4 * 2 * PI, s = sinf(c * 5);
+        p->dir = cosf(u) >= 0 ? 1 : -1; p->x = keep_on(p, p->aux + sinf(u) * 50 * S, 8);
+        q->foot[0] = (V2){ -4 + s * 2, 0 }; q->foot[1] = (V2){ 4 - s * 2, -1 - fmaxf(0, s) * 2 };
+        q->lean = 2; hands(q, 10, -12 + s, -9, -11 - s); q->eyes = EYE_HAPPY; q->lookx = 1;
+        front(p, ART_SKATE, q->foot[0].x, 1); front(p, ART_SKATE, q->foot[1].x + 1, q->foot[1].y + 1);
+        if (every(p, .25f, dt)) emit(p, ART_FLAKE3, -6, -1, -20, -6, 40, .5f);
+        break;
+    }
+    case A_SNOWBALL:                                    // you were asking for it
+        q->lookx = 1; q->looky = w->cy < p->y - 30 * S ? -1 : 0;
+        if (t < 1.5f) { crouch(q); hands(q, 10, -3, 8, -3); q->eyes = EYE_SLY; if (every(p, .3f, dt)) emit(p, ART_FLAKE3, 10, -2, 12, -18, 100, .4f); }
+        else if (t < 2.4f) { hands(q, -6, -22, 6, -10); q->eyes = EYE_SLY; q->lean = -2; hold(p, ART_SNOWBALL, -6, -22); }
+        else if (t < 2.6f) {
+            hands(q, 12, -18, -6, -8); q->lean = 3;
+            if (!p->step) { p->step = 1; p->sfx(SFX_SWISH); sky_throw(p->x + p->dir * 12 * S, p->y - 22 * S, w->cx, w->cy); }
+        } else {
+            bool hit = t > 3.15f;
+            if (hit && p->step == 1) { p->step = 2; p->sfx(SFX_PLOP); }
+            q->eyes = hit ? EYE_HAPPY : EYE_WIDE; q->mouth = hit ? MOUTH_SMILE : MOUTH_O; hands(q, 7, -9, -6, -8);
+        }
+        break;
+    case A_SLED: {                                      // wheee
+        sit_down(p, false, 0); q->hip = (V2){ -2, -7 }; q->foot[0] = (V2){ 6, -1 }; q->foot[1] = (V2){ 9, -1 };
+        hands(q, 9, -9, 7, -8); q->hands_front = true; q->ears = EAR_FLAT; q->eyes = EYE_HAPPY; q->mouth = MOUTH_O; q->lean = -1;
+        front(p, ART_SLED, 0, 2);
+        if (every(p, .12f, dt)) emit(p, ART_FLAKE3, -12, 3, -30, -14, 80, .5f);
+        float v = fminf(t * 140, 110) * S;
+        p->x += p->dir * v * dt;
+        if (p->x > p->at.x0 + 10 * S && p->x < p->at.x1 - 10 * S && t < 20) return;
+        p->x = keep_on(p, p->x, 10);
+        break;
+    }
+    case A_COCOA: {
+        sit_down(p, false, 0); q->hands_front = true;
+        bool sip = fmodf(t, 5) > 4;
+        hands(q, 8, sip ? -16 : -9, 6, sip ? -15 : -8); q->eyes = sip ? EYE_BLINK : EYE_HAPPY; q->head.y = sip ? 1 : 0;
+        hold(p, ART_COCOA, 10, sip ? -13 : -6);
+        front(p, ART_BLANKET, 1, 1);
+        if (every(p, .6f, dt)) emit(p, ART_PUFF2, 11, sip ? -24 : -17, 0, -10, 0, 1.1f);
+        break;
+    }
+
+    // ---- hobbies ----
+    case A_KNIT: {
+        sit_down(p, false, 0); q->hands_front = true; float s = sinf(c * 14);
+        bool done = k > .9f;
+        hands(q, 9 + (done ? 0 : s), -9, 6 - (done ? 0 : s), -9); q->looky = done ? 0 : 1; q->lookx = 1; q->head.y = done ? 0 : 1;
+        front(p, ART_NEEDLES, 8, -6);
+        front(p, k < .35f ? ART_KNIT1 : k < .7f ? ART_KNIT2 : ART_KNIT3, 8, k < .35f ? -4 : k < .7f ? -2 : 1);
+        front(p, ART_YARN, 22, 0); thread(p, 9, -7, 20, -2, accent_colour(p->look.accent));
+        if (done) q->eyes = EYE_HAPPY;
+        break;
+    }
+    case A_READ: {
+        sit_down(p, false, 0); q->hands_front = true; q->looky = 1; q->lookx = 1; q->head.y = 1;
+        bool turn = fmodf(t, 6) > 5.6f;
+        if (turn && p->step != (int)(t / 6) + 1) { p->step = (int)(t / 6) + 1; p->sfx(SFX_CLICK); }
+        hands(q, 11, turn ? -12 : -8, 4, -8);
+        front(p, ART_BOOK, 9, -3);
+        front(p, ART_GLASSES, roundf(q->hip.x) + 1, roundf(q->hip.y - 4 + q->squash * .6f + q->head.y) - 5);
+        if (every(p, 17, dt)) bubble(p, rnd(p, 0, 1) < .5f ? ART_SYM_BANG : ART_SYM_HEART, 1.2f);
+        break;
+    }
+    case A_PAINT: {
+        float s = sinf(c * 6); bool done = k > .85f;
+        if (!done) { hands(q, 15 + s * 2, -22 + cosf(c * 6) * 3, -6, -10); hold(p, ART_BRUSH, 16 + s * 2, -20 + cosf(c * 6) * 3); }
+        else { hands(q, 7, -18, -7, -18); q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; }
+        q->lookx = 1;
+        back(p, ART_PALETTE, -9, -8);
+        back(p, easel(k / .85f), 26, 0);
+        break;
+    }
+    case A_GUITAR: {
+        sit_down(p, false, .5f); q->hands_front = true;
+        float s = sinf(c * 16);
+        hands(q, 5, -9 + s * 2, 13, -18); q->eyes = fmodf(t, 4) > 2 ? EYE_HAPPY : EYE_BLINK; q->mouth = MOUTH_SMILE; q->head.x = sinf(c * 4) > 0;
+        front(p, ART_GUITAR, 9, -2);
+        if (every(p, 3.5f, dt)) p->sfx(SFX_TUNE);
+        if (every(p, .5f, dt)) emit(p, (int)(t * 2) & 1 ? ART_NOTE1 : ART_NOTE2, 14, -24, 10, -18, 0, 1.1f);
+        break;
+    }
+    case A_SCOPE: {                                     // only at night
+        back(p, ART_SCOPE, 18, 0);
+        hands(q, 12, -18, 10, -14); q->hands_front = true;
+        bool look = fmodf(t, 6) < 4.5f;
+        q->head = look ? (V2){ 3, 2 } : (V2){ 0, 0 }; q->lean = look ? 3 : 1; q->eyes = look ? EYE_SQUINT : EYE_WIDE; q->looky = -1; q->lookx = 1;
+        if (every(p, 11, dt)) bubble(p, rnd(p, 0, 1) < .6f ? ART_STAR : ART_SYM_BANG, 1.4f);
+        break;
+    }
+
     case A_TWIN: {
         Pet *o = p->other;
         float gap = o ? fabsf(o->x - p->x) / S : 999;

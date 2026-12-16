@@ -14,12 +14,16 @@ typedef struct {
     int cotton;                        // lessons learned about cotton candy
     uint32_t rare_seen;
     bool seen_burrow;
+    bool seasons;                      // snow and the rest of each season's things
+    uint32_t furniture;                // bit per piece of furniture found
+    int8_t decor[SLOTS];               // what stands in each spot of the living room, -1 for nothing
 } Save;
 
 extern Save save;
 void save_defaults(void);
 void save_parse(FILE *f);
 void save_emit(FILE *f);
+void save_got(int thing);              // he brought something home: loot, a hat or furniture (see pet.h)
 // provided by the platform
 void save_load(void);
 void save_write(void);

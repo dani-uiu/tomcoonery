@@ -8,9 +8,11 @@
 #include <dwmapi.h>
 #include <shellscalingapi.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "../pet.h"
+#include "../sky.h"
 #include "../sound.h"
 #include "../save.h"
 #include "../words.h"
@@ -65,10 +67,81 @@ static void layer_init(Layer *l, WNDPROC proc) {
     l->dc = CreateCompatibleDC(0);
 }
 
+// ---- snow ----------------------------------------------------------------
+// One click-through window over each screen, just under his. Colour-keyed, so
+// only the parts that change get painted again.
+
+#define SKY_KEY 0x00FF00FFu
+typedef struct { HWND hwnd; Area m; int S, w, h; u32 *art, *was; bool shown; } SkyWin;
+static SkyWin sky_win[8]; static int sky_n;
+
+static LRESULT CALLBACK sky_proc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    if (m == WM_PAINT) {
+        PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps);
+        SkyWin *s = (SkyWin *)GetWindowLongPtrW(h, GWLP_USERDATA);
+        if (s && s->art) {
+            BITMAPINFO bi = { { sizeof(BITMAPINFOHEADER), s->w, -s->h, 1, 32, BI_RGB, 0, 0, 0, 0, 0 }, { { 0 } } };
+            SetStretchBltMode(dc, COLORONCOLOR);
+            int x0 = ps.rcPaint.left / s->S, y0 = ps.rcPaint.top / s->S;
+            int x1 = (ps.rcPaint.right + s->S - 1) / s->S, y1 = (ps.rcPaint.bottom + s->S - 1) / s->S;
+            if (x1 > s->w) x1 = s->w;
+            if (y1 > s->h) y1 = s->h;
+            // a bottom-up source rectangle, because StretchDIBits counts rows from the bottom even for top-down bitmaps
+            StretchDIBits(dc, x0 * s->S, y0 * s->S, (x1 - x0) * s->S, (y1 - y0) * s->S, x0, s->h - y1, x1 - x0, y1 - y0, s->art, &bi, DIB_RGB_COLORS, SRCCOPY);
+        }
+        EndPaint(h, &ps);
+        return 0;
+    }
+    if (m == WM_NCHITTEST) return HTTRANSPARENT;
+    return DefWindowProcW(h, m, wp, lp);
+}
+static void sky_hide(void) { for (int i = 0; i < sky_n; i++) if (sky_win[i].shown) { ShowWindow(sky_win[i].hwnd, SW_HIDE); sky_win[i].shown = false; } }
+static void sky_show(int S) {
+    static bool registered;
+    if (!registered) {
+        registered = true;
+        WNDCLASSW wc = { .lpfnWndProc = sky_proc, .hInstance = inst, .lpszClassName = L"TomcoonerySky", .hbrBackground = CreateSolidBrush(SKY_KEY) };
+        RegisterClassW(&wc);
+    }
+    for (int i = 0; i < world.mons; i++) {
+        SkyWin *s = &sky_win[i]; Area m = world.mon[i];
+        if (i >= sky_n) {
+            s->hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                                      L"TomcoonerySky", L"", WS_POPUP, 0, 0, 1, 1, 0, 0, inst, 0);
+            SetLayeredWindowAttributes(s->hwnd, SKY_KEY, 0, LWA_COLORKEY);
+            SetWindowLongPtrW(s->hwnd, GWLP_USERDATA, (LONG_PTR)s);
+            sky_n = i + 1;
+        }
+        int w = (int)ceilf((m.x1 - m.x0) / S), h = (int)ceilf((m.y1 - m.y0) / S);
+        if (memcmp(&m, &s->m, sizeof m) || S != s->S || !s->art) {
+            free(s->art); free(s->was);
+            s->m = m; s->S = S; s->w = w; s->h = h;
+            s->art = malloc((size_t)w * h * 4); s->was = calloc((size_t)w * h, 4);
+            SetWindowPos(s->hwnd, pet_layer.hwnd, (int)m.x0, (int)m.y0, (int)(m.x1 - m.x0), (int)(m.y1 - m.y0), SWP_NOACTIVATE);
+            InvalidateRect(s->hwnd, 0, TRUE);
+        }
+        Canvas c = { w, h, s->art };
+        clear(&c);
+        sky_draw(&c, m.x0, m.y0, S);
+        for (int k = 0; k < w * h; k++) s->art[k] = s->art[k] >> 24 ? s->art[k] & 0xFFFFFF : SKY_KEY;
+        enum { T = 8 };                                  // look for changes in tiles of 8 x 8 art pixels
+        for (int ty = 0; ty < h; ty += T) for (int tx = 0; tx < w; tx += T) {
+            bool diff = false;
+            for (int y = ty; y < ty + T && y < h && !diff; y++)
+                diff = memcmp(s->art + y * w + tx, s->was + y * w + tx, (size_t)(tx + T > w ? w - tx : T) * 4) != 0;
+            if (diff) { RECT r = { tx * S, ty * S, (tx + T) * S, (ty + T) * S }; InvalidateRect(s->hwnd, &r, FALSE); }
+        }
+        memcpy(s->was, s->art, (size_t)w * h * 4);
+        if (!s->shown) { SetWindowPos(s->hwnd, pet_layer.hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW); s->shown = true; }
+    }
+    for (int i = world.mons; i < sky_n; i++) if (sky_win[i].shown) { ShowWindow(sky_win[i].hwnd, SW_HIDE); sky_win[i].shown = false; }
+}
+
 // ---- the world as he sees it ----------------------------------------------
 
 static bool cloaked(HWND h) { int c = 0; DwmGetWindowAttribute(h, DWMWA_CLOAKED, &c, sizeof c); return c != 0; }
-static bool ours(HWND h) { return h == pet_layer.hwnd || h == twin_layer.hwnd || h == snack_layer.hwnd || den_owns(h) || menu_owns(h) || h == msg_win; }
+static bool is_sky(HWND h) { for (int i = 0; i < sky_n; i++) if (sky_win[i].hwnd == h) return true; return false; }
+static bool ours(HWND h) { return is_sky(h) || h == pet_layer.hwnd || h == twin_layer.hwnd || h == snack_layer.hwnd || den_owns(h) || menu_owns(h) || h == msg_win; }
 static bool frame(HWND h, RECT *r) {
     if (DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, r, sizeof *r) != S_OK && !GetWindowRect(h, r)) return false;
     return r->right - r->left > 0 && r->bottom - r->top > 0;
@@ -132,6 +205,9 @@ static void look_around(void) {
     }
     EnumWindows(on_window, 0);                          // front to back
     SYSTEMTIME st; GetLocalTime(&st); world.hour = st.wHour;
+    pet.winter = twin.winter = winter_on(st.wMonth, st.wDay);
+    pet.snow = twin.snow = pet.winter && save.seasons;
+    den_snow(pet.snow);
 }
 
 static int scale_at(float x, float y) {
@@ -145,16 +221,12 @@ static int scale_at(float x, float y) {
 // ---- him ------------------------------------------------------------------
 
 static void sfx(int id) { sound_play(id, save.volume); }
-static void got(int k) {
-    if (k >= LOOT) { save.hats |= 1u << (k - LOOT); pet.hats_owned = save.hats; }
-    else if (save.loot[k] < 9999) save.loot[k]++;
-    save_write();
-}
+static void got(int k) { save_got(k); pet.hats_owned = save.hats; pet.furn_owned = save.furniture; }
 static void got_hat(int h) { if (!(save.hats >> h & 1)) { save.hats |= 1u << h; pet.hats_owned = save.hats; save_write(); } }
 static void summon(void);
 
 static void dress(void) {
-    pet.look = save.look; pet.mischief = save.mischief; pet.cotton = save.cotton; pet.hats_owned = save.hats; pet.rare_seen = save.rare_seen;
+    pet.look = save.look; pet.mischief = save.mischief; pet.cotton = save.cotton; pet.hats_owned = save.hats; pet.furn_owned = save.furniture; pet.rare_seen = save.rare_seen;
     twin.look = save.look;
 }
 
@@ -338,7 +410,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show_cmd) {
 
     HANDLE timer = CreateWaitableTimerExW(0, 0, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
     if (!timer) timer = CreateWaitableTimerW(0, FALSE, 0);
-    double last = now(), next_look = 0, next_draw = 0, next_top = 0, next_busy = 0, next_save = now() + 120;
+    double last = now(), next_look = 0, next_draw = 0, next_sky = 0, next_top = 0, next_busy = 0, next_save = now() + 120;
     while (running) {
         MSG m;
         while (PeekMessageW(&m, 0, 0, 0, PM_REMOVE)) {
@@ -349,7 +421,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show_cmd) {
         if (t >= next_busy) {
             next_busy = t + 1;
             bool busy = someone_presenting();
-            if (busy != paused) { paused = busy; if (busy) { layer_hide(&pet_layer); layer_hide(&twin_layer); layer_hide(&snack_layer); } }
+            if (busy != paused) { paused = busy; if (busy) { layer_hide(&pet_layer); layer_hide(&twin_layer); layer_hide(&snack_layer); sky_hide(); } }
         }
         bool still = pet_still(&pet) && !twin_on && !den_is_open() && !grabbing;
         if (!paused) {
@@ -357,6 +429,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show_cmd) {
             if (t >= next_look) { next_look = t + (still ? .5 : .125); look_around(); }
             int S = scale_at(pet.x, pet.y - 10);
             if (S != pet.S && pet.on != OFF) pet.S = twin.S = S;
+            sky_tick(&world, pet.snow, pet.S, dt);
+            pet.snowing = twin.snowing = sky_snowing(); pet.snow_depth = twin.snow_depth = sky_depth();
             pet_tick(&pet, &world, dt);
             save.cotton = pet.cotton; save.rare_seen = pet.rare_seen;
             if (twin_on) { pet_tick(&twin, &world, dt); if (twin.hidden) { twin_on = false; layer_hide(&twin_layer); pet.other = 0; } }
@@ -367,13 +441,17 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show_cmd) {
                 if (twin_on) show(&twin, &twin_layer);
                 show_snack();
             } else { glide(&pet, &pet_layer); if (twin_on) glide(&twin, &twin_layer); }
-            if (t >= next_top && !menu_is_open()) { next_top = t + 2; SetWindowPos(pet_layer.hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
+            if (t >= next_sky) { next_sky = t + 1 / 15.0; if (sky_awake()) sky_show(pet.S); else sky_hide(); }
+            if (t >= next_top && !menu_is_open()) {
+                next_top = t + 2; SetWindowPos(pet_layer.hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                for (int i = 0; i < sky_n; i++) if (sky_win[i].shown) SetWindowPos(sky_win[i].hwnd, pet_layer.hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            }
         }
         den_tick(dt); menu_tick(dt);
         sound_tick();
         if (t >= next_save) { next_save = t + 300; save_write(); }
 
-        double wait = paused ? .5 : den_is_open() || menu_is_open() ? 1 / 30.0 : still ? .1 : 1 / 60.0;
+        double wait = paused ? .5 : den_is_open() || menu_is_open() ? 1 / 30.0 : still ? (sky_awake() ? 1 / 15.0 : .1) : 1 / 60.0;
         LARGE_INTEGER due = { .QuadPart = -(LONGLONG)(wait * 1e7) };
         SetWaitableTimer(timer, &due, 0, 0, 0, FALSE);
         MsgWaitForMultipleObjectsEx(1, &timer, INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);

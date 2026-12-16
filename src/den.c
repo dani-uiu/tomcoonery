@@ -7,13 +7,19 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { W = 400, H = 276 };
-enum { K_NONE, K_HAT, K_NECK, K_LOOT, K_FUR, K_YARN, K_SIZE, K_SOUND, K_MISCHIEF, K_STARTUP, K_LANG, K_NAME, K_CLOSE };
+enum { W = 400, H = 298 };
+enum { K_NONE, K_HAT, K_NECK, K_LOOT, K_FUR, K_YARN, K_SIZE, K_SOUND, K_MISCHIEF, K_STARTUP, K_SEASONS, K_LANG, K_NAME, K_CLOSE, K_SLOT };
 typedef struct { Box r; int kind, idx; } Spot;
 
 // Rooms, in art pixels.
-static const Box closet = { 16, 44, 142, 172 }, living = { 150, 52, 254, 172 }, stash = { 262, 44, 388, 172 };
-static const Box shelf = { 16, 180, 388, 214 }, shop = { 16, 222, 388, 266 };
+static const Box closet = { 16, 44, 142, 194 }, living = { 150, 52, 254, 194 }, stash = { 262, 44, 388, 194 };
+static const Box shelf = { 16, 202, 388, 236 }, shop = { 16, 244, 388, 288 };
+// where each piece of furniture stands in the living room: bottom centre, and the box you click
+static const struct { int x, y; Box r; } slot_at[SLOTS] = {
+    [SLOT_WALL_L] = { 176, 106, { 162, 84, 190, 108 } }, [SLOT_WALL_R] = { 231, 94, { 217, 72, 245, 96 } },
+    [SLOT_FLOOR_L] = { 167, 188, { 154, 160, 181, 189 } }, [SLOT_FLOOR_R] = { 237, 188, { 223, 160, 251, 189 } },
+    [SLOT_RUG] = { 202, 192, { 184, 186, 220, 194 } }, [SLOT_CEILING] = { 175, 66, { 158, 56, 246, 68 } },
+};
 
 static bool open;
 static Canvas scene, back;
@@ -23,7 +29,7 @@ static float open_in = -1, clock, changed_t;
 static bool editing, dragging_win, dragging_pet, pressed;
 static char edit[40]; static float caret;
 static float mx = -1, my = -1, lmx, lmy;
-static bool autostart;
+static bool autostart, snowy;
 
 // ---- palette ----
 #define SOIL   0xFF8A5E4Bu
@@ -72,7 +78,29 @@ static void sign(Canvas *c, const char *s, int cx, int y) {
     text(c, s, cx - w / 2 + 4, y + 2, LABEL);
 }
 
+static Pal pal;
+static void stamp(Canvas *c, const char *art, int cx, int bottom) {      // with its ink outline
+    static u32 px[48 * 40]; int w, h; sprite_size(art, &w, &h);
+    Canvas t = { w + 2, h + 2, px };
+    if (t.w > 48 || t.h > 40) return;
+    clear(&t); sprite(&t, art, 1, 1, &pal, false); outline(&t, INK);
+    blit(c, &t, cx - w / 2 - 1, bottom - h - 1);
+}
+static void furniture(Canvas *c, int f, int x, int y) {
+    switch (f) {
+    case F_PICTURE:                                     // a framed picture of the outside
+        rect(c, x - 13, y - 20, 26, 20, WOOD2); rect(c, x - 11, y - 18, 22, 16, 0xFFBFD8DCu); rect(c, x - 11, y - 8, 22, 6, snowy ? CREAM : GRASS);
+        ellipse(c, x + 5, y - 14, 3, 3, 0xFFF4CD66u); break;
+    case F_LAMP: rect(c, x - 1, y - 94, 2, 94, WOOD2); ellipse(c, x, y - 96, 7, 5, 0xFFF4CD66u); rect(c, x - 7, y - 96, 15, 1, 0xFFD39F48u); break;
+    case F_OLDRUG: ellipse(c, x, y - 3, 34, 3, 0xFFD9604Fu); ellipse(c, x, y - 3, 28, 2, 0xFFEB9A5Bu); break;
+    case F_LIGHTS: stamp(c, ART_LIGHTS, x, y); stamp(c, ART_LIGHTS, x + 54, y); break;
+    case F_RUG: stamp(c, ART_RUG, x, y); break;
+    default: if (furn_art[f]) stamp(c, furn_art[f], x, y);
+    }
+}
+
 static void build_back(void) {
+    { Look look = save.look; rig_palette(&pal, &look); }
     Canvas *c = &back; clear(c);
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
         if (!earth(x, y)) continue;
@@ -92,27 +120,25 @@ static void build_back(void) {
         for (int s = 0; s < 22 + (int)(hash(i, 2) % 18); s++) { put(c, (int)x, (int)y, 0xFF6E4A3Au); x += sinf(s * .5f + i) * .8f; y += 1; }
     }
     // rooms and passages
-    for (int x = 142; x < 150; x++) rect(c, x, 150, 1, 14, SOIL3);
-    for (int x = 254; x < 262; x++) rect(c, x, 150, 1, 14, SOIL3);
+    for (int x = 142; x < 150; x++) rect(c, x, 172, 1, 14, SOIL3);
+    for (int x = 254; x < 262; x++) rect(c, x, 172, 1, 14, SOIL3);
     rect(c, 196, 34, 12, 20, 0xFF4A3330u);                // the way in from the surface
     paint_room(c, closet, wall[0], 6); paint_room(c, living, wall[1], 6); paint_room(c, stash, wall[2], 6);
-    for (int y = 40; y < 166; y += 6) { rect(c, 197, y, 10, 1, WOOD2); }   // ladder rungs
-    rect(c, 196, 34, 1, 132, WOOD); rect(c, 207, 34, 1, 132, WOOD);
+    for (int y = 40; y < 188; y += 6) { rect(c, 197, y, 10, 1, WOOD2); }   // ladder rungs
+    rect(c, 196, 34, 1, 154, WOOD); rect(c, 207, 34, 1, 154, WOOD);
     paint_room(c, shelf, 0xFFDCC09Bu, 4); paint_room(c, shop, 0xFFD3B79Bu, 4);
     // closet shelves and the neckwear rail
-    for (int i = 0; i < 3; i++) plank(c, closet.x0 + 6, closet.x1 - 6, 72 + i * 26);
-    rect(c, closet.x0 + 8, 134, closet.x1 - closet.x0 - 16, 2, WOOD2);
+    for (int i = 0; i < 4; i++) plank(c, closet.x0 + 6, closet.x1 - 6, 70 + i * 24);
+    rect(c, closet.x0 + 8, 163, closet.x1 - closet.x0 - 16, 2, WOOD2);
     // stash shelves
-    for (int i = 0; i < 4; i++) plank(c, stash.x0 + 5, stash.x1 - 5, 70 + i * 24);
-    // living room: a framed picture of the outside, a lamp, a rug
-    rect(c, 218, 64, 26, 20, WOOD2); rect(c, 220, 66, 22, 16, 0xFFBFD8DCu); rect(c, 220, 76, 22, 6, GRASS); ellipse(c, 236, 70, 3, 3, 0xFFF4CD66u);
-    rect(c, 162, 72, 2, 94, WOOD2); ellipse(c, 163, 70, 7, 5, 0xFFF4CD66u); rect(c, 156, 70, 15, 1, 0xFFD39F48u);
-    ellipse(c, 202, 167, 34, 3, 0xFFD9604Fu); ellipse(c, 202, 167, 28, 2, 0xFFEB9A5Bu);
+    for (int i = 0; i < 5; i++) plank(c, stash.x0 + 5, stash.x1 - 5, 70 + i * 24);
+    // living room: whatever he has put up
+    for (int i = 0; i < SLOTS; i++) if (save.decor[i] >= 0) furniture(c, save.decor[i], slot_at[i].x, slot_at[i].y);
     // grass on top, with a few tall blades
     for (int x = 0; x < W; x++) for (int y = 30; y < 40; y++) {
         if (!earth(x, y + 6)) continue;
         int top = 34 - (hash(x, 1) % 3 == 0) - (hash(x / 2, 5) % 5 == 0) * 2;
-        if (y >= top && y < 38) put(c, x, y, y > 36 ? GRASS2 : GRASS);
+        if (y >= top && y < 38) put(c, x, y, snowy ? (y > 36 ? 0xFFDDE6EAu : CREAM) : y > 36 ? GRASS2 : GRASS);
     }
     ellipse(c, 202, 34, 11, 3, 0xFF2E2226u);              // front door
     // mushrooms and flowers
@@ -124,7 +150,6 @@ static void build_back(void) {
 
 // ---- items ----------------------------------------------------------------
 
-static Pal pal;
 static void tint(Canvas *t, u32 v) { for (int i = 0; i < t->w * t->h; i++) if (t->px[i]) t->px[i] = v; }
 static void d_hat(Canvas *t, intptr_t a, int x, int y) { sprite_mid(t, hats[a].art, x, y, &pal, false); }
 static void d_neck(Canvas *t, intptr_t a, int x, int y) { sprite_mid(t, necks[a].front, x, y, &pal, false); line(t, x, y - 9, x, y - 7, WOOD2); }
@@ -156,10 +181,12 @@ static void d_chili(Canvas *t, intptr_t a, int x, int y) {
     ellipse(t, x, y - 5, 2.5f, 5, c); ellipse(t, x + 1, y - 2, 1.6f, 2, c); rect(t, x - 1, y - 11, 3, 2, a <= save.mischief ? GRASS2 : 0xFFA89A8Cu);
     put(t, x - 1, y - 7, shade(c, .4f));
 }
-static void d_flag(Canvas *t, intptr_t a, int x, int y) {
+static void d_lang(Canvas *t, intptr_t a, int x, int y) {      // a speech bubble that says which
     (void)a;
-    rect(t, x - 1, y - 18, 2, 18, WOOD2);
-    rect(t, x + 1, y - 18, 15, 10, CREAM); text(t, lang ? "ES" : "EN", x + 3, y - 17, 0xFF4C729Au);
+    const char *s = lang ? "ES" : "EN"; int w = text_w(s) + 8;
+    rect(t, x - w / 2, y - 16, w, 11, CREAM); rect(t, x - w / 2 + 1, y - 17, w - 2, 13, CREAM);
+    rect(t, x - 3, y - 4, 3, 2, CREAM); put(t, x - 3, y - 2, CREAM);
+    text(t, s, x - w / 2 + 4, y - 15, 0xFF4C729Au);
 }
 
 static void add_spot(int x0, int y0, int x1, int y1, int kind, int idx) { if (nspot < 96) spot[nspot++] = (Spot){ { x0, y0, x1, y1 }, kind, idx }; }
@@ -235,6 +262,23 @@ static void split(const char *s, char *title, char *body) {
     snprintf(title, 64, "%.*s", (int)(nl - s), s); snprintf(body, 160, "%s", nl + 1);
 }
 
+// ---- furniture --------------------------------------------------------------
+
+// What clicking a spot in the living room puts there: the next piece he owns
+// that fits and is not already up somewhere else, then nothing, then round again.
+static int next_piece(int slot) {
+    int now = save.decor[slot];
+    for (int i = 1; i <= FURNS; i++) {
+        int f = ((now < 0 ? -1 : now) + i) % (FURNS + 1);
+        if (f == FURNS) return -1;
+        if (!(save.furniture >> f & 1) || furn_kind[f] != slot_kind[slot]) continue;
+        bool used = false;
+        for (int j = 0; j < SLOTS; j++) if (j != slot && save.decor[j] == f) used = true;
+        if (!used) return f;
+    }
+    return -1;
+}
+
 // ---- drawing a frame --------------------------------------------------------
 
 static void label(Canvas *c, const char *s, int cx, int y, u32 col) { text(c, s, cx - text_w(s) / 2, y, col); }
@@ -245,15 +289,15 @@ static void compose(void) {
     nspot = 0;
     Look look = save.look; rig_palette(&pal, &look);
 
-    // closet: fifteen hats, six neck things
+    // closet: the hats, then the neck things on the rail
     for (int i = 1; i < HATS; i++) {
-        int col = (i - 1) % 5, row = (i - 1) / 5, x = closet.x0 + 15 + col * 24, y = 72 + row * 26;
+        int col = (i - 1) % 5, row = (i - 1) / 5, x = closet.x0 + 15 + col * 24, y = 70 + row * 24;
         bool have = save.hats >> i & 1, worn = save.look.hat == i;
         item(c, d_hat, i, x, y, K_HAT, i, 22, 24, !have ? 1 : worn ? 2 : 0);
     }
     for (int i = 1; i < NECKS; i++) {
-        int x = closet.x0 + 14 + (i - 1) * 20;
-        item(c, d_neck, i, x, 152, K_NECK, i, 18, 20, save.look.neck == i ? 2 : 0);
+        int x = closet.x0 + 15 + (i - 1) * 14;
+        item(c, d_neck, i, x, 174, K_NECK, i, 14, 20, save.look.neck == i ? 2 : 0);
     }
     // stash
     for (int i = 0; i < LOOT; i++) {
@@ -261,24 +305,38 @@ static void compose(void) {
         item(c, d_loot, i, x, y, K_LOOT, i, 19, 22, save.loot[i] ? 0 : 1);
     }
     // paint and yarn
-    label(c, tr(W_FUR), shelf.x0 + 30, 186, WOOD2);
-    for (int i = 0; i < FURS; i++) item(c, d_jar, i, shelf.x0 + 70 + i * 18, 211, K_FUR, i, 16, 24, 0);
-    label(c, tr(W_YARN), shelf.x0 + 228, 186, WOOD2);
-    for (int i = 0; i < ACCENTS; i++) item(c, d_yarn, i, shelf.x0 + 262 + i * 13, 211, K_YARN, i, 13, 16, 0);
-    // workshop: five little machines, each with its name and its state underneath
+    label(c, tr(W_FUR), shelf.x0 + 30, 208, WOOD2);
+    for (int i = 0; i < FURS; i++) item(c, d_jar, i, shelf.x0 + 70 + i * 18, 233, K_FUR, i, 16, 24, 0);
+    label(c, tr(W_YARN), shelf.x0 + 228, 208, WOOD2);
+    for (int i = 0; i < ACCENTS; i++) item(c, d_yarn, i, shelf.x0 + 262 + i * 13, 233, K_YARN, i, 13, 16, 0);
+    // workshop: six little machines, each with its name and its state underneath
     u32 ink = 0xFF5C3F33u, dim = 0xFF8A6A55u;
-    static const int col[5] = { 54, 126, 198, 270, 342 };
-    for (int i = 0; i < 4; i++) item(c, d_doll, i, col[0] - 17 + i * 9 + i * i, 240, K_SIZE, i, 9 + i * 2, 12 + i * 3, 0);
-    item(c, d_sprite, (intptr_t)ART_BOOMBOX, col[1], 239, K_SOUND, 0, 20, 12, 0);
-    if (save.volume) for (int i = 0; i < save.volume; i++) sprite(c, ART_NOTE2, col[1] + 12 + i * 6, 226 - (int)(sinf(clock * 4 + i) * 2), &pal, false);
-    else sprite(c, ART_Z, col[1] + 12, 227, &pal, false);
-    for (int i = 0; i < 3; i++) item(c, d_chili, i, col[2] - 8 + i * 8, 240, K_MISCHIEF, i, 8, 14, 0);
-    item(c, d_sprite, (intptr_t)loot_art[LOOT_ALARM], col[3], 240, K_STARTUP, 0, 14, 14, 0);
-    if (!autostart) sprite(c, ART_Z, col[3] + 9, 227, &pal, false);
-    item(c, d_flag, 0, col[4] - 6, 240, K_LANG, 0, 18, 20, 0);
-    const char *names[5] = { tr(W_SIZE), tr(W_SOUND), tr(W_MISCHIEF), tr(W_STARTUP), tr(W_LANGUAGE) };
-    const char *vals[5] = { tr(W_SIZE_N + save.size), tr(W_SOUND_N + save.volume), tr(W_MISCHIEF_N + save.mischief), tr(autostart ? W_ON : W_OFF), tr(W_LANG_NAME) };
-    for (int i = 0; i < 5; i++) { label(c, names[i], col[i], 245, ink); label(c, vals[i], col[i], 255, dim); }
+    static const int col[6] = { 47, 109, 171, 233, 295, 357 };
+    for (int i = 0; i < 4; i++) item(c, d_doll, i, col[0] - 17 + i * 9 + i * i, 262, K_SIZE, i, 9 + i * 2, 12 + i * 3, 0);
+    item(c, d_sprite, (intptr_t)ART_BOOMBOX, col[1], 261, K_SOUND, 0, 20, 12, 0);
+    if (save.volume) for (int i = 0; i < save.volume; i++) sprite(c, ART_NOTE2, col[1] + 12 + i * 6, 248 - (int)(sinf(clock * 4 + i) * 2), &pal, false);
+    else sprite(c, ART_Z, col[1] + 12, 249, &pal, false);
+    for (int i = 0; i < 3; i++) item(c, d_chili, i, col[2] - 8 + i * 8, 262, K_MISCHIEF, i, 8, 14, 0);
+    item(c, d_sprite, (intptr_t)loot_art[LOOT_ALARM], col[3], 262, K_STARTUP, 0, 14, 14, 0);
+    if (!autostart) sprite(c, ART_Z, col[3] + 9, 249, &pal, false);
+    item(c, d_sprite, (intptr_t)loot_art[LOOT_GLOBE], col[4], 262, K_SEASONS, 0, 14, 16, 0);
+    if (!save.seasons) sprite(c, ART_Z, col[4] + 9, 249, &pal, false);
+    else if (snowy) for (int i = 0; i < 3; i++) put(c, col[4] - 3 + i * 3, 251 + (int)(fmodf(clock * 6 + i * 2.3f, 7)), CREAM);
+    item(c, d_lang, 0, col[5], 262, K_LANG, 0, 22, 18, 0);
+    const char *names[6] = { tr(W_SIZE), tr(W_SOUND), tr(W_MISCHIEF), tr(W_STARTUP), tr(W_SEASONS), tr(W_LANGUAGE) };
+    const char *vals[6] = { tr(W_SIZE_N + save.size), tr(W_SOUND_N + save.volume), tr(W_MISCHIEF_N + save.mischief), tr(W_STARTUP_N + !autostart),
+                            tr(save.seasons ? W_ON : W_OFF), tr(W_LANG_NAME) };
+    for (int i = 0; i < 6; i++) { label(c, names[i], col[i], 267, ink); label(c, vals[i], col[i], 277, dim); }
+
+    // living room: what you can swap, and a fire if there is a fireplace
+    for (int i = 0; i < SLOTS; i++) {
+        Box r = slot_at[i].r;
+        add_spot(r.x0, r.y0, r.x1, r.y1, K_SLOT, i);
+        if (save.decor[i] == F_HEARTH) { const char *fire = (int)(clock * 6) & 1 ? ART_FIRE1 : ART_FIRE2; stamp(c, fire, slot_at[i].x - 1, slot_at[i].y - 2); }
+        if (hot >= 0 && spot[hot].kind == K_SLOT && spot[hot].idx == i)                 // a dotted frame around what you would change
+            for (int x = r.x0; x < r.x1; x++) for (int y = r.y0; y < r.y1; y++)
+                if ((x == r.x0 || x == r.x1 - 1 || y == r.y0 || y == r.y1 - 1) && ((x + y) & 1)) put(c, x, y, CREAM);
+    }
 
     // the name on the sign out front, and the way out
     {
@@ -337,7 +395,14 @@ static void compose(void) {
         case K_SIZE: tooltip(c, tr(W_SIZE_N + s->idx), 0, ax, ay); break;
         case K_MISCHIEF: tooltip(c, tr(W_MISCHIEF_N + s->idx), 0, ax, ay); break;
         case K_SOUND: tooltip(c, tr(W_SOUND), tr(W_SOUND_N + save.volume), ax, ay); break;
-        case K_STARTUP: tooltip(c, tr(W_STARTUP), tr(autostart ? W_ON : W_OFF), ax, ay); break;
+        case K_STARTUP: tooltip(c, tr(W_STARTUP), tr(W_STARTUP_TIP), ax, ay); break;
+        case K_SEASONS: tooltip(c, tr(W_SEASONS), tr(W_SEASONS_TIP), ax, ay); break;
+        case K_SLOT: {
+            int f = save.decor[s->idx];
+            if (f >= 0) { split(tr(W_FURN_N + f), title, body); snprintf(tmp, sizeof tmp, "%s %s", body, tr(W_DECOR_TIP)); tooltip(c, title, tmp, ax, ay); }
+            else tooltip(c, tr(W_SLOT_N + s->idx), tr(next_piece(s->idx) >= 0 ? W_DECOR_EMPTY : W_DECOR_NONE), ax, ay);
+            break;
+        }
         case K_LANG: tooltip(c, tr(W_LANGUAGE), tr(W_LANG_NAME), ax, ay); break;
         case K_NAME: tooltip(c, save.name, tr(W_NAME_HINT), ax, s->r.y1 + 30); break;
         case K_CLOSE: break;
@@ -369,6 +434,12 @@ static void activate(Spot *s) {
     case K_SOUND: save.volume = (save.volume + 1) % 3; if (save.volume) app_sound(SFX_BOOP); break;
     case K_MISCHIEF: save.mischief = s->idx; if (s->idx == MENACE) { tenant.bubble = ART_SYM_BANG; tenant.bubble_t = 1; } break;
     case K_STARTUP: autostart = !autostart; autostart_set(autostart); autostart = autostart_get(); break;
+    case K_SEASONS: save.seasons = !save.seasons; build_back(); break;
+    case K_SLOT: {
+        int f = next_piece(s->idx);
+        if (f < 0 && save.decor[s->idx] < 0) { tenant.bubble = ART_SYM_WHAT; tenant.bubble_t = 1; break; }
+        save.decor[s->idx] = (int8_t)f; build_back(); react(); break;
+    }
     case K_LANG: save.lang = lang = !lang; build_back(); break;
     case K_NAME: editing = true; snprintf(edit, sizeof edit, "%s", save.name); caret = 0; break;
     case K_CLOSE: den_close(); return;
@@ -416,6 +487,7 @@ void den_mouse_up(float x, float y) {
     if (dragging_pet) { dragging_pet = false; pet_release(&tenant, &room, 0, 0, true); return; }
     if (!was_pressed) return;
     int s = spot_at(x, y);
+    if (s >= 0 && spot[s].kind == K_SLOT && on_tenant(x, y)) s = -1;
     if (s >= 0 && s == spot_at(lmx, lmy)) activate(&spot[s]);
     else if (on_tenant(x, y)) { room.cx = x; room.cy = y; pet_press(&tenant, &room); if (tenant.act == A_BOOP) app_sound(SFX_BOOP); }
 }
@@ -436,6 +508,7 @@ bool den_hand_cursor(void) { return hot >= 0 || on_tenant(mx, my); }
 // ---- public -------------------------------------------------------------------
 
 void den_init(void) { scene = canvas_new(W, H); back = canvas_new(W, H); }
+void den_snow(bool on) { if (on != snowy) { snowy = on; if (open) build_back(); } }
 bool den_is_open(void) { return open; }
 void den_open_later(float secs) { open_in = secs; }
 

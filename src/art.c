@@ -210,6 +210,50 @@ const Hat hats[HATS] = {
     "..sSSssssSSs..\n"
     "...sSSSSSSs...\n"
     "....OO.OO.....", 1, 1 },
+    { // earmuffs
+    "........kkkkkkkk........\n"
+    "......kk........kk......\n"
+    "....kk............kk....\n"
+    "...k................k...\n"
+    "..AAAa............AAAa..\n"
+    ".AAWAAa..........AAWAAa.\n"
+    ".AAAAAa..........AAAAAa.\n"
+    ".AAAAAa..........AAAAAa.\n"
+    "..aaaa............aaaa..", 2, 0 },
+    { // knit hat with a pompom and ear flaps
+    ".........WWW..........\n"
+    "........WWWWw.........\n"
+    ".........Www..........\n"
+    ".......AAAAAAAa.......\n"
+    ".....AAAAAAAAAAAa.....\n"
+    "...AAAWAAAAWAAAAWAa...\n"
+    "..AAAWWWAAWWWAAWWWAa..\n"
+    ".AAAAAWAAAAWAAAAWAAAa.\n"
+    "AAAAAAAAAAAAAAAAAAAAAa\n"
+    "WWWWWWWWWWWWWWWWWWWWWw\n"
+    "wWWwWWwWWwWWwWWwWWwWWw\n"
+    "AAAa..............AAAa\n"
+    "AAAa..............AAAa\n"
+    "AAAa..............AAAa\n"
+    ".Aa................Aa.\n"
+    ".W..................W.", 9, 0 },
+    { // fur hat with the flaps tied up
+    "......AAAAAAAAa......\n"
+    "....AAAAAAAAAAAaa....\n"
+    "...AAAAAAAAAAAAaaa...\n"
+    "..CCCCCCCCCCCCCCCcc..\n"
+    ".CCcCCCCcCCCCcCCCccc.\n"
+    "CCCCCCcCCCCcCCCCCcccc\n"
+    "CCC.CCCCCCCCCCCCC.ccc\n"
+    "CC...............ccc.", 4, 0 },
+    { // antlers on a headband
+    ".T..T......T..T.\n"
+    ".TT.T......T.TT.\n"
+    "..TTT.T..T.TTT..\n"
+    "....TTT..TTT....\n"
+    "....TT....TT....\n"
+    "....TT....TT....\n"
+    "..kkkkkkkkkkkk..", 2, 0 },
 };
 
 const Neck necks[NECKS] = {
@@ -253,6 +297,25 @@ const Neck necks[NECKS] = {
     ".PWPYWYBWBPWPY.\n"
     "..PP.YY.BB.PP..\n"
     "...P..Y..B.....", 15, 0 },
+    { // long striped scarf, one end blowing back
+    "..AAWWAAWWAAWWa..\n"
+    ".AAWWAAWWAAWWAAa.\n"
+    "..aaaaaaaaaaaaa..\n"
+    "...AAa...........\n"
+    "...WWw...........\n"
+    "...AAa...........\n"
+    "...WWw...........\n"
+    "...AAa...........\n"
+    "..WaWaW..........", 15, 0 },
+    { // mittens on a string
+    "kk.............kk\n"
+    ".k.............k.\n"
+    ".k.............k.\n"
+    ".AA...........AA.\n"
+    "AAAa.........AAAa\n"
+    "AAAa.........AAAa\n"
+    ".AAa..........AAa\n"
+    ".WWW..........WWW", 15, 0 },
 };
 
 const char *const loot_art[LOOT] = {
@@ -501,6 +564,42 @@ const char *const loot_art[LOOT] = {
     ".CCCCCcCc.\n"
     "..cCCCCc..\n"
     "....ccc...",
+    // mitten
+    "...RRR...\n"
+    "..RRRRR..\n"
+    "R.RRRRRr.\n"
+    "RRRRRRRr.\n"
+    ".RRRRRRr.\n"
+    ".RRRRRrr.\n"
+    ".WWWWWW..\n"
+    ".WwWwWw..",
+    // pine cone
+    "....gg...\n"
+    "...gg....\n"
+    "..TtTt...\n"
+    ".TtTtTt..\n"
+    ".tTtTtT..\n"
+    ".TtTtTt..\n"
+    "..tTtT...\n"
+    "...Tt....",
+    // snow globe
+    "...HHHH...\n"
+    "..HWHhhH..\n"
+    ".HWhhGhhH.\n"
+    ".HhhGGGhH.\n"
+    ".HWhGGGWH.\n"
+    "..HWWtWH..\n"
+    ".tTTTTTTt.\n"
+    ".tttttttt.",
+    // icicle
+    "HHHHHHHHHH\n"
+    "WHHHhHHHHh\n"
+    ".WHh.WHhh.\n"
+    ".WHh..Hh..\n"
+    "..Hh..Hh..\n"
+    "..Wh...h..\n"
+    "..H.......\n"
+    "..h.......",
 };
 
 const char ART_BROOM[] =
@@ -940,3 +1039,338 @@ const char ART_BOBBER[] =
     "RRRr\n"
     "WWWw\n"
     ".ww.";
+
+// ---------------- winter scenes ----------------
+const char ART_FLAKE[] = "W.W\n.W.\nW.W";
+const char ART_FLAKE2[] = ".W.\nWWW\n.W.";
+const char ART_FLAKE3[] = "W";
+const char ART_SNOWBALL[] =
+    ".WWW.\n"
+    "WWWWw\n"
+    "WWWww\n"
+    ".www.";
+const char ART_SPLAT[] =
+    "W...W...W\n"
+    ".W.WWW.W.\n"
+    "..WWWWW..\n"
+    ".WWWwWWW.\n"
+    "WWwwwwwWW";
+const char ART_SNOWBALL_S[] = ".WW.\nWWWw\n.ww.";
+const char ART_SNOWBALL_M[] =
+    "..WWWW..\n"
+    ".WWWWWW.\n"
+    "WWWWWWWw\n"
+    "WWWWWWww\n"
+    ".WWWwww.\n"
+    "..wwww..";
+const char ART_SNOWMAN[] =
+    "...........................\n"
+    "...........WWWWW...........\n"
+    "..........WWWWWWW..........\n"
+    ".........WWWWWWWWW.........\n"
+    ".........WWWKWWKWW.........\n"
+    ".........WWWWWOOow.........\n"
+    ".........WWWWWWwwo.........\n"
+    "....t.....WWWWwww.....t....\n"
+    "...t.......aaaaa.......t...\n"
+    "....tt....AAAAAAAA...tt.t..\n"
+    ".....t...WAaWWWWWW...t.....\n"
+    "......t.WWAWWWWWWWW.t......\n"
+    ".......tWWaWWKWWWWWt.......\n"
+    "........WWWWWWWWWww........\n"
+    "........WWWWWWWWwww........\n"
+    ".........WWWWKWwww.........\n"
+    ".........WWWWWwwww.........\n"
+    ".........WWWwwwwwW.........\n"
+    "........WWWWwKwWWWW........\n"
+    ".......WWWWWWWWWWWWW.......\n"
+    ".......WWWWWWWWWWWWW.......\n"
+    "......WWWWWWWWWWWWWWW......\n"
+    "......WWWWWWWWWWWWWWw......\n"
+    "......WWWWWWWWWWWWWww......\n"
+    "......WWWWWWWWWWWwwww......\n"
+    ".......WWWWWWWWWwwww.......\n"
+    ".......WWWWWWWWwwwww.......\n"
+    "........WWWWWwwwwww........\n"
+    ".........WWWwwwwww.........\n"
+    "..........Wwwwwww..........";
+const char ART_CARROT[] = "OOo\n..o";
+const char ART_SKATE[] =
+    "WWWWw.\n"
+    "WWWWww\n"
+    ".s..s.\n"
+    "ssssss";
+const char ART_SLED[] =
+    "...................s..\n"
+    "..RRRRRRRRRRRRRRRR..s.\n"
+    ".RRWWRRRRRRRRRRRRRr..s\n"
+    ".RRRRRRRRRRRRRRRRRr..s\n"
+    "..rrrrrrrrrrrrrrrrr.s.\n"
+    "...s....s......s...s..\n"
+    "ssssssssssssssssssss..";
+const char ART_COCOA[] =
+    "..W.WW...\n"
+    ".WTWTTW..\n"
+    "RRRRRRR..\n"
+    "RRRRRRRRR\n"
+    "RWRRRRR.R\n"
+    "RRRRRRRRR\n"
+    "RRRRRRR..\n"
+    ".rrrrr...";
+const char ART_BLANKET[] =
+    "..BBWWBBWWBBWWBBWWBB..\n"
+    ".BBBWWBBWWBBWWBBWWBBb.\n"
+    "BBbbWWbbWWbbWWbbWWbbbb\n"
+    "WWWWWWWWWWWWWWWWWWWWww\n"
+    "BBBBWWBBWWBBWWBBWWBBbb\n"
+    "BBBBWWBBWWBBWWBBWWBBbb\n"
+    "WWWWWWWWWWWWWWWWWWWWww\n"
+    "BBBBWWBBWWBBWWBBWWBBbb\n"
+    ".bbbwwbbwwbbwwbbwwbbb.";
+
+// ---------------- burrow furniture ----------------
+const char ART_RUG[] =
+    "......RRRRRRRRRRRRRRRRRRRRRRR......\n"
+    "...RRRRYYYYYYYYYYYYYYYYYYYYYRRRR...\n"
+    ".RRRYYYRRRRYYYRRRRYYYRRRRYYYYYRRR..\n"
+    "RRRYYRRRRRRRYRRRRRRYRRRRRRRYYYYRRRr\n"
+    ".rrrYYYrrrrYYYrrrrYYYrrrrYYYYYrrr..\n"
+    "...rrrrYYYYYYYYYYYYYYYYYYYYYrrrr...\n"
+    "......rrrrrrrrrrrrrrrrrrrrrrr......";
+const char ART_CHAIR[] =
+    "...GGGGGGGGGGGG.....\n"
+    "..GGGGGGGGGGGGGg....\n"
+    "..GGGgGGGGGgGGGg....\n"
+    "..GGGGGGGGGGGGGg....\n"
+    "..GGGGGGGGGGGGGg....\n"
+    "GGGGGGGGGGGGGGGgGg..\n"
+    "GGgGCCCCCCCCCCCgGg..\n"
+    "GGgCCCCCCCCCCCCCGg..\n"
+    "GGgGGGGGGGGGGGGGGg..\n"
+    "GGgGGGGGGGGGGGGgGg..\n"
+    "gggggggggggggggggg..\n"
+    ".tt............tt...\n"
+    ".t..............t...";
+const char ART_SHELF[] =
+    "tttttttttttttttttt\n"
+    "tTTTTTTTTTTTTTTTTt\n"
+    "tTRrBbYyGRrVvTTTTt\n"
+    "tTRrBbYyGRrVvTTTTt\n"
+    "tTRrBbYyGRrVvBbTTt\n"
+    "tTRrBbYyGRrVvBbTTt\n"
+    "tttttttttttttttttt\n"
+    "tTTTTTTTTTTTTTTTTt\n"
+    "tTTTTTGG.TTOOoTTTt\n"
+    "tTTTTGGGgTTOOoTTTt\n"
+    "tTTTTTTo.TTOOoBbTt\n"
+    "tTTTTToooTTOOoBbTt\n"
+    "tttttttttttttttttt\n"
+    "tTTTTTTTTTTTTTTTTt\n"
+    "tTVvBbBbRrTTYYYyTt\n"
+    "tTVvBbBbRrTYYYYyTt\n"
+    "tTVvBbBbRrTyyyyyTt\n"
+    "tTVvBbBbRrTTTTTTTt\n"
+    "tttttttttttttttttt\n"
+    "tt..............tt";
+const char ART_PLANT[] =
+    "....G.....\n"
+    "..G.GG.G..\n"
+    ".GGgGGgGG.\n"
+    "GGgGGGGgGG\n"
+    ".GGGgGGGg.\n"
+    "..gGGGGg..\n"
+    "...gGGg...\n"
+    ".OOOOOOOo.\n"
+    "..OOOOOo..\n"
+    "..OOOOOo..\n"
+    "...ooooo..";
+const char ART_HEARTH[] =
+    "SSSSSSSSSSSSSSSSSSSSSSSSSS\n"
+    "ssssssssssssssssssssssssss\n"
+    ".RRrRRRrRRRrRRRrRRRrRRRr..\n"
+    ".RRRrRRRrRRRrRRRrRRRrRRR..\n"
+    ".rRRRrRRRRRRRRRRRRRrRRRr..\n"
+    ".RRrRRKKKKKKKKKKKKKKRRRr..\n"
+    ".RRRrKKKKKKKKKKKKKKKKRRR..\n"
+    ".rRRRKKKKKKKKKKKKKKKKRRr..\n"
+    ".RRrRKKKKKKKKKKKKKKKKrRR..\n"
+    ".RRRrKKKKKKKKKKKKKKKKRRR..\n"
+    ".rRRRKKKKKKKKKKKKKKKKRRr..\n"
+    ".RRrRKKKKKKKKKKKKKKKKrRR..\n"
+    ".RRRrKKKKKKKKKKKKKKKKRRR..\n"
+    "SSSSSSSSSSSSSSSSSSSSSSSSSS\n"
+    "ssssssssssssssssssssssssss";
+const char ART_PINE[] =
+    ".......Y........\n"
+    "......YYY.......\n"
+    ".......G........\n"
+    "......GGG.......\n"
+    ".....GGRGg......\n"
+    "....GGGGGGg.....\n"
+    "......GGg.......\n"
+    ".....GGGGg......\n"
+    "....GBGGGGg.....\n"
+    "...GGGGGGYGg....\n"
+    ".....GGGgg......\n"
+    "....GGGGGGg.....\n"
+    "...GGYGGGGGg....\n"
+    "..GGGGGGGRGGg...\n"
+    ".GGGGBGGGGGGGg..\n"
+    "......ttt.......\n"
+    ".....RRRRr......\n"
+    ".....RRRRr......\n"
+    "......rrr.......";
+const char ART_WINDOW[] =
+    "tttttttttttttttttttt\n"
+    "tWWWWWWWWWWWWWWWWWWt\n"
+    "tBBBBBBBBtBBBBBBBBBt\n"
+    "tBBWBBBBBtBBBBWBBBBt\n"
+    "tBBBBBBWBtBBBBBBBWBt\n"
+    "tBWBBBBBBtBBWBBBBBBt\n"
+    "tBBBBWBBBtBBBBBBBBBt\n"
+    "ttttttttttttttttttttt\n"
+    "tBBBBBBBBtBBBBBWBBBt\n"
+    "tBBBWBBBBtBWBBBBBBBt\n"
+    "tWWBBBBBBtBBBBBBBWWt\n"
+    "tWWWWWBBWtWBBWWWWWWt\n"
+    "tWWWWWWWWtWWWWWWWWWt\n"
+    "tttttttttttttttttttt\n"
+    "TTTTTTTTTTTTTTTTTTTTT\n"
+    ".ttttttttttttttttttt.";
+const char ART_CLOCK[] =
+    "...TTTTT...\n"
+    "..TWWWWWt..\n"
+    ".TWWWKWWWt.\n"
+    "TWWWWKWWWWt\n"
+    "TWWWWKKKWWt\n"
+    "TWWWWWWWWWt\n"
+    ".TWWWWWWWt.\n"
+    "..tWWWWWt..\n"
+    "...ttttt...";
+const char ART_RECORDS[] =
+    "......kkkkkkk......\n"
+    "....kkkkkkkkkkk.s..\n"
+    "...kkkkkRRRkkkkks..\n"
+    "....kkkkkkkkkkk..s.\n"
+    "TTTTTTTTTTTTTTTTTTt\n"
+    "TTTTTTTTTTTTTTTSsTt\n"
+    "TtttttttttttttTTTTt\n"
+    "TTTTTTTTTTTTTTTTTTt\n"
+    "ttttttttttttttttttt\n"
+    ".t...............t.";
+const char ART_CUSHION[] =
+    "....VVVVVVVVVVVVVVVV....\n"
+    "..VVVVVVVVVVVVVVVVVVVv..\n"
+    ".VVVVWVVVVVVVVVWVVVVVvv.\n"
+    "VVVVVVVVVVVVVVVVVVVVVVvv\n"
+    "VVVVVVVVVVVVVVVVVVVVVvvv\n"
+    ".vvvvvvvvvvvvvvvvvvvvvv.";
+const char ART_LIGHTS[] =
+    "k.......k.......k.......k.......k\n"
+    ".kk...kk.kk...kk.kk...kk.kk...kk.\n"
+    "...kkk.....kkk.....kkk.....kkk...\n"
+    "...R.Y.....B.G.....R.Y.....B.G...\n"
+    "...R.Y.....B.G.....R.Y.....B.G...";
+
+// ---------------- hobbies ----------------
+const char ART_NEEDLES[] =
+    "S.......S\n"
+    ".S.....S.\n"
+    "..S...S..\n"
+    "...S.S...\n"
+    "....S....\n"
+    "...S.S...";
+const char ART_YARN[] =
+    "..AAAA..\n"
+    ".AaAAAA.\n"
+    "AAAaAAaA\n"
+    "AAAAaAAa\n"
+    "AaAAAaAa\n"
+    ".AAaAAa.\n"
+    "..aaaa..";
+const char ART_KNIT1[] = "AWAWAW\nAWAWAW";
+const char ART_KNIT2[] = "AWAWAW\nAWAWAW\nAWAWAW\nAWAWAW";
+const char ART_KNIT3[] = "AWAWAW\nAWAWAW\nAWAWAW\nAWAWAW\nAWAWAW\nAWAWAW\nAWAWAW";
+const char ART_BOOK[] =
+    ".WWWWWWW.WWWWWWW.\n"
+    "WWkkkkWWkWWkkkkWW\n"
+    "WWWWWWWWkWWWWWWWW\n"
+    "WWkkkkkWkWkkkkkWW\n"
+    "WWWWWWWWkWWWWWWWW\n"
+    "WWkkkWWWkWWkkkkWW\n"
+    "RRRRRRRRRRRRRRRRR\n"
+    ".rrrrrrr.rrrrrrr.";
+const char ART_EASEL[] =
+    "....T...........T...\n"
+    "...TTTTTTTTTTTTTTT..\n"
+    "..WWWWWWWWWWWWWWWWw.\n"
+    "..WBBBBBBBBBBBBBBBw.\n"
+    "..WBBBBBBBBBYYBBBBw.\n"
+    "..WBBWWBBBBBYYBBBBw.\n"
+    "..WBBBBBBBBBBBBBBBw.\n"
+    "..WBBBBBBGGBBBBBBBw.\n"
+    "..WBBBBBGGGGBBBBGBw.\n"
+    "..WGGBBGGGGGGBBGGGw.\n"
+    "..WGGGGGGGGGGGGGGGw.\n"
+    "..WgGGGGgGGGGGgGGGw.\n"
+    "..wwwwwwwwwwwwwwwww.\n"
+    "..TTTTTTTTTTTTTTTTT.\n"
+    "....T.....T.....T...\n"
+    "...T......T......T..\n"
+    "...T......T......T..\n"
+    "..T.......T.......T.\n"
+    "..T.......T.......T.\n"
+    ".T........T........T";
+const char ART_BRUSH[] = "....R\n...t.\n..t..\n.t...\nt....";
+const char ART_PALETTE[] =
+    "..CCCCCC..\n"
+    ".CRCYCBCC.\n"
+    "CCCCCCGCCc\n"
+    "CC..CCCCcc\n"
+    ".cc.cccc..";
+const char ART_GUITAR[] =
+    "............kk\n"
+    "...........kk.\n"
+    "..........Tt..\n"
+    ".........Tt...\n"
+    "........Tt....\n"
+    "...OOO.Tt.....\n"
+    "..OOOOOt......\n"
+    "...OOOOo......\n"
+    "..OOkkOOo.....\n"
+    ".OOOkkOOOo....\n"
+    "OOOOOOOOOo....\n"
+    "OOOtOOOOOo....\n"
+    ".OOOOOOOo.....\n"
+    "..ooooo.......";
+const char ART_SCOPE[] =
+    "...................BB.\n"
+    ".................BBBBb\n"
+    "...............BBBBBbb\n"
+    ".............BBBBBBbb.\n"
+    "...........BBBBBBbb...\n"
+    ".........BBBBBBbb.....\n"
+    "......SBBBBBBbb.......\n"
+    ".....SSBBBBbb.........\n"
+    "......SSbbb...........\n"
+    ".........Ss...........\n"
+    ".........Ss...........\n"
+    "........S.s...........\n"
+    "........S.s...........\n"
+    ".......S...s..........\n"
+    ".......S...s..........\n"
+    "......S....s..........\n"
+    "......S.....s.........\n"
+    ".....S......s.........\n"
+    ".....S......s.........";
+
+const char *const furn_art[FURNS] = {
+    [F_RUG] = ART_RUG, [F_CHAIR] = ART_CHAIR, [F_SHELF] = ART_SHELF, [F_PLANT] = ART_PLANT, [F_HEARTH] = ART_HEARTH, [F_PINE] = ART_PINE,
+    [F_WINDOW] = ART_WINDOW, [F_CLOCK] = ART_CLOCK, [F_RECORDS] = ART_RECORDS, [F_CUSHION] = ART_CUSHION, [F_LIGHTS] = ART_LIGHTS,
+};
+const int furn_kind[FURNS] = {
+    [F_LAMP] = FK_FLOOR, [F_PICTURE] = FK_WALL, [F_OLDRUG] = FK_RUG, [F_RUG] = FK_RUG, [F_CHAIR] = FK_FLOOR, [F_SHELF] = FK_FLOOR,
+    [F_PLANT] = FK_FLOOR, [F_HEARTH] = FK_FLOOR, [F_PINE] = FK_FLOOR, [F_WINDOW] = FK_WALL, [F_CLOCK] = FK_WALL, [F_RECORDS] = FK_FLOOR,
+    [F_CUSHION] = FK_FLOOR, [F_LIGHTS] = FK_CEILING,
+};
+const int slot_kind[SLOTS] = { FK_WALL, FK_WALL, FK_FLOOR, FK_FLOOR, FK_RUG, FK_CEILING };

@@ -8,7 +8,7 @@ APP=build/Tomcoonery.app
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 SRC="src/mac/main.m src/mac/plat_mac.m src/mac/den_mac.m src/mac/menu_mac.m src/mac/save_mac.m src/mac/sound_mac.m
-     src/den.c src/menu.c src/pet.c src/acts.c src/rig.c src/art.c src/gfx.c src/font.c src/words.c src/save.c src/synth.c"
+     src/den.c src/menu.c src/pet.c src/acts.c src/sky.c src/rig.c src/art.c src/gfx.c src/font.c src/words.c src/save.c src/synth.c"
 
 clang -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 -O2 -std=gnu11 -fobjc-arc \
       -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \

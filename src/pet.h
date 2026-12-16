@@ -29,6 +29,10 @@ typedef enum {
     A_PICK, A_WASH, A_EAT, A_GONE, A_TAIL, A_BOW,
     // rare
     A_TINY, A_PIGEON, A_UFO, A_REFUND, A_SUIT, A_TWIN,
+    // winter
+    A_SNOWLOOK, A_SNOWMAN, A_SKATE, A_SNOWBALL, A_SLED, A_COCOA,
+    // hobbies
+    A_KNIT, A_READ, A_PAINT, A_GUITAR, A_SCOPE,
     ACTS
 } Act;
 #define ACTS_MAX 64
@@ -79,7 +83,9 @@ typedef struct Pet {
     float lcx, lcy;
     u32 rng;
     Act last; float loot_cool, cool[ACTS_MAX];
-    u32 hats_owned;                            // bit per hat he has found
+    u32 hats_owned, furn_owned;                // bit per hat, and per piece of furniture, he has found
+    bool winter;                               // by the calendar
+    bool snow, snowing; float snow_depth;      // winter and you want it; snow coming down now; how deep on the window tops
     float rare_t; u32 rare_seen; bool visitor; struct Pet *other;
     bool inbox, snatch, at_home, hidden, leaving;
 
@@ -105,7 +111,8 @@ void pet_quit(Pet *p);                                 // the same, for good
 bool pet_still(const Pet *p);                          // may be updated lazily
 const char *snack_art(int kind);
 int loot_pick(Pet *p);
-const char *thing_art(int k);                          // loot index, or LOOT + hat index
+const char *thing_art(int k);                          // loot index, THING_HAT + hat, or THING_FURN + furniture
+bool winter_on(int month, int day);                    // Dec 21 to Mar 20
 
 // shared between pet.c and acts.c
 void acts_begin(Pet *p, const World *w);
@@ -120,3 +127,4 @@ void bubble(Pet *p, const char *symbol, float secs);
 void drop_through(Pet *p, const World *w, float dt);  // one tick of falling, umbrella or not
 #define OFF ((intptr_t)-1)                              // standing on nothing
 enum { LOOT_EMPTY = -1, LOOT_MISSED = -2 };              // loot_now when his paws are empty
+enum { THING_HAT = LOOT, THING_FURN = LOOT + HATS };      // what he carries: loot, then hats, then furniture
