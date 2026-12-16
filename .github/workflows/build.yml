@@ -1,0 +1,44 @@
+name: build
+on:
+  push:
+    branches: [macos]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: cmd
+        run: build.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Tomcoonery.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./build-mac.sh
+      - name: Check both architectures are inside
+        run: lipo -info build/Tomcoonery.app/Contents/MacOS/Tomcoonery
+      - name: Run it for a while and take a picture
+        run: |
+          open -n build/Tomcoonery.app
+          sleep 12
+          screencapture -x shot-1.png
+          sleep 6
+          screencapture -x shot-2.png
+          pgrep -x Tomcoonery && echo "still running"
+          log show --last 1m --predicate 'process == "Tomcoonery"' --style compact | tail -40 || true
+          pkill -x Tomcoonery || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac
+          path: |
+            build/Tomcoonery-mac.zip
+            shot-*.png

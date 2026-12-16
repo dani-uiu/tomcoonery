@@ -1,5 +1,5 @@
 #include "words.h"
-#include <windows.h>
+
 
 int lang;
 
@@ -82,4 +82,4 @@ const char *tr(int id) {
     const char *s = (lang ? es : en)[id];
     return s ? s : en[id] ? en[id] : "";
 }
-int lang_guess(void) { return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_SPANISH; }
+

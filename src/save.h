@@ -1,7 +1,9 @@
-// What he remembers between runs, kept in %APPDATA%\Tomcoonery\raccoon.ini.
+// What he remembers between runs: %APPDATA%\Tomcoonery\raccoon.ini on Windows,
+// ~/Library/Application Support/Tomcoonery/raccoon.ini on a Mac.
 #pragma once
 #include "rig.h"
 #include <stdint.h>
+#include <stdio.h>
 
 typedef struct {
     char name[40];                     // UTF-8
@@ -15,6 +17,10 @@ typedef struct {
 } Save;
 
 extern Save save;
+void save_defaults(void);
+void save_parse(FILE *f);
+void save_emit(FILE *f);
+// provided by the platform
 void save_load(void);
 void save_write(void);
 bool autostart_get(void);

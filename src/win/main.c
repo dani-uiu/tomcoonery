@@ -10,12 +10,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include "pet.h"
-#include "sound.h"
-#include "save.h"
-#include "words.h"
-#include "den.h"
-#include "menu.h"
+#include "../pet.h"
+#include "../sound.h"
+#include "../save.h"
+#include "../words.h"
+#include "../den.h"
+#include "../menu.h"
+#include "win.h"
 
 #define WM_TRAY (WM_APP + 1)
 #define WM_SHOW_DEN (WM_APP + 2)
@@ -323,7 +324,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmd, int show_cmd) {
     msg_win = CreateWindowExW(WS_EX_TOOLWINDOW, wc.lpszClassName, L"Tomcoonery", WS_POPUP, 0, 0, 0, 0, 0, 0, inst, 0);
     taskbar_created = RegisterWindowMessageW(L"TaskbarCreated");
     layer_init(&pet_layer, pet_proc); layer_init(&twin_layer, DefWindowProcW); layer_init(&snack_layer, DefWindowProcW);
-    den_init(inst); menu_init(inst);
+    den_win_init(inst); menu_win_init(inst);
     tray_add();
 
     POINT c; GetCursorPos(&c);

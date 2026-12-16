@@ -1,4 +1,4 @@
-#include "sound.h"
+#include "../sound.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdlib.h>
