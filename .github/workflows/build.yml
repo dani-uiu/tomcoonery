@@ -1,7 +1,8 @@
 name: build
 on:
   push:
-    branches: [macos]
+    branches: [main, macos]
+    tags: ['v*']
   workflow_dispatch:
 
 jobs:
@@ -57,3 +58,30 @@ jobs:
           path: |
             build/Tomcoonery-mac.zip
             shot-*.png
+
+  # A tag like v1.1.0 makes a draft release with both downloads. It stays a draft until someone publishes it by hand.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dl/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+          path: dl/mac
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          NOTES=.github/release-notes/$GITHUB_REF_NAME.md
+          [ -f "$NOTES" ] || NOTES=/dev/null
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Tomcoonery $V" --notes-file "$NOTES" \
+            dl/windows/Tomcoonery.exe "$(find dl/mac -name Tomcoonery-mac.zip | head -1)"

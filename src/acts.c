@@ -300,7 +300,8 @@ static const char *easel(float k) {
     static char stage[4][600];
     int n = k < .25f ? 0 : k < .5f ? 1 : k < .75f ? 2 : 3;
     if (!stage[0][0]) for (int s = 0; s < 4; s++) {
-        strncpy(stage[s], ART_EASEL, sizeof stage[s] - 1);
+        size_t len = strlen(ART_EASEL); if (len > sizeof stage[s] - 1) len = sizeof stage[s] - 1;
+        memcpy(stage[s], ART_EASEL, len);
         int row = 0, col = 0, painted = 3 + s * 9 / 4;      // rows 3..11 are the picture
         for (char *c = stage[s]; *c; c++) {
             if (*c == '\n') { row++; col = 0; continue; }
