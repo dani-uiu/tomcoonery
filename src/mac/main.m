@@ -105,20 +105,20 @@ static bool furniture(NSDictionary *d, NSRect *r) {
 }
 
 static struct { intptr_t id; bool ok; Area a; } seen[8]; static int nseen;
-static bool live_window(intptr_t id, Area *out) {
-    for (int i = 0; i < nseen; i++) if (seen[i].id == id) { *out = seen[i].a; return seen[i].ok; }
+static bool live_window(intptr_t wid, Area *out) {
+    for (int i = 0; i < nseen; i++) if (seen[i].id == wid) { *out = seen[i].a; return seen[i].ok; }
     bool ok = false; Area a = { 0 };
-    CFArrayRef arr = CGWindowListCopyWindowInfo(kCGWindowListOptionIncludingWindow, (CGWindowID)id);
+    CFArrayRef arr = CGWindowListCopyWindowInfo(kCGWindowListOptionIncludingWindow, (CGWindowID)wid);
     if (arr) {
         NSArray *list = CFBridgingRelease(arr);
         NSDictionary *d = list.firstObject; CGRect b;
-        if (d && [d[(id)kCGWindowNumber] intValue] == (int)id && [d[(id)kCGWindowIsOnscreen] boolValue]
+        if (d && [d[(id)kCGWindowNumber] intValue] == (int)wid && [d[(id)kCGWindowIsOnscreen] boolValue]
             && CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)d[(id)kCGWindowBounds], &b)) {
             a = (Area){ (float)b.origin.x, (float)b.origin.y, (float)(b.origin.x + b.size.width), (float)(b.origin.y + b.size.height) };
             ok = true;
         }
     }
-    if (nseen < 8) seen[nseen++] = (typeof(seen[0])){ id, ok, a };
+    if (nseen < 8) seen[nseen++] = (typeof(seen[0])){ wid, ok, a };
     *out = a;
     return ok;
 }

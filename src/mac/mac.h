@@ -1,7 +1,11 @@
 // Pieces of the Mac side that talk to each other. Coordinates are points,
 // measured like on Windows: from the top-left corner of the main screen, y down.
 #pragma once
+// MacTypes.h has an old text-style constant called outline, which clashes with ours
+#define outline mac_style_outline
 #import <Cocoa/Cocoa.h>
+#import <QuartzCore/QuartzCore.h>
+#undef outline
 #include "../gfx.h"
 
 // screen <-> Cocoa (whose y grows upwards from the bottom of the main screen)
