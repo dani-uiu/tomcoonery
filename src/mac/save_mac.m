@@ -1,5 +1,5 @@
 // Where he keeps his memory on a Mac, and starting when you log in.
-#import <Cocoa/Cocoa.h>
+#import "mac.h"
 #import <ServiceManagement/ServiceManagement.h>
 #include "../save.h"
 #include <stdio.h>

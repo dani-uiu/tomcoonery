@@ -1,5 +1,5 @@
 // Plays the synthesised noises. Each one is a short WAV made in memory.
-#import <Cocoa/Cocoa.h>
+#import "mac.h"
 #include "../sound.h"
 #include <stdlib.h>
 #include <string.h>
