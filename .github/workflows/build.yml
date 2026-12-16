@@ -33,7 +33,13 @@ jobs:
           sleep 6
           screencapture -x shot-2.png
           pgrep -x Tomcoonery && echo "still running"
-          log show --last 1m --predicate 'process == "Tomcoonery"' --style compact | tail -40 || true
+          sleep 10
+          screencapture -x shot-3.png
+          log show --last 1m --predicate 'process == "Tomcoonery" AND (messageType == error OR messageType == fault)' --style compact | tail -20 || true
+          for f in shot-1 shot-2 shot-3; do
+            sips -Z 1100 -s format jpeg -s formatOptions 55 $f.png --out $f.jpg >/dev/null
+            echo "BEGIN $f"; base64 -i $f.jpg | tr -d '\n'; echo; echo "END $f"
+          done
           pkill -x Tomcoonery || true
       - uses: actions/upload-artifact@v4
         if: always()
