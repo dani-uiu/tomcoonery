@@ -5,6 +5,7 @@
 
 #define SNOW   0xFFFBF6EAu
 #define SNOW2  0xFFE8EEF2u
+#define EDGE   0xFFA9BCCAu
 #define ICE    0xFFC4E0E0u
 #define ICE2   0xFF93BCC4u
 #define FLAKES 220
@@ -132,20 +133,30 @@ static bool standing(const Thing *o, float x) {         // the spot is still the
     return false;
 }
 
+static int cap_h(const Ledge *l, int a, int a0, int a1) {
+    float u = a - l->wx / S;                                  // steady while the window moves
+    float h = depth + sinf(u * .45f) * .8f + sinf(u * 1.3f) * .5f;
+    if (a - a0 < 3 || a1 - a < 3) h *= .5f;
+    int n = (int)roundf(h);
+    return n < 0 ? 0 : n;
+}
+
 void sky_draw(Canvas *c, float x0, float y0, int scale) {
     if (!world) return;
     dst = c; ox = x0; oy = y0; S = scale;
     if (!pal.c['W']) { Look l = { 0 }; rig_palette(&pal, &l); }
-    // caps along every window top he could stand on
+    // caps along every window top he could stand on, with a soft edge so they show on light windows too
     if (depth > 0) for (int i = 0; i < world->ledges; i++) {
         const Ledge *l = &world->ledge[i];
         int a0 = (int)ceilf(l->x0 / S), a1 = (int)floorf(l->x1 / S);
-        for (int a = a0; a < a1; a++) {
-            float u = a - l->wx / S;                          // steady while the window moves
-            float h = depth + sinf(u * .45f) * .8f + sinf(u * 1.3f) * .5f;
-            if (a - a0 < 3 || a1 - a < 3) h *= .5f;
-            int n = (int)roundf(h);
+        int prev = 0, n = 0, next = 0;
+        for (int a = a0 - 1; a <= a1; a++) {
+            prev = n; n = next;
+            next = a + 1 < a1 ? cap_h(l, a + 1, a0, a1) : 0;
+            int top = n > prev ? n : prev; if (next > top) top = next;
+            if (n > 0 && top == n) top = n + 1;              // one edge pixel above his own top
             for (int j = 0; j < n; j++) dot(a * S + .5f, l->y - (j + 1) * S + .5f, j == n - 1 ? SNOW : SNOW2);
+            for (int j = n; j < top; j++) dot(a * S + .5f, l->y - (j + 1) * S + .5f, EDGE);
         }
     }
     for (int i = 0; i < nthing; i++) {

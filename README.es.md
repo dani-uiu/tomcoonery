@@ -6,7 +6,7 @@ Un mapache se muda a tu escritorio. Camina por encima de tus ventanas, se echa s
 
 [English](README.md)
 
-**[Descargar para Windows](https://github.com/dani-uiu/tomcoonery/releases/latest)** · un solo archivo de 230 KB, sin instalador, Windows 10 y 11
+**[Descargar para Windows o Mac](https://github.com/dani-uiu/tomcoonery/releases/latest)** · una descarga pequeña, sin instalador. Windows 10 y 11, macOS 11 o más reciente.
 
 ## Lo que hace
 
@@ -16,9 +16,16 @@ Un mapache se muda a tu escritorio. Camina por encima de tus ventanas, se echa s
 - Persigue su propia cola y luego necesita un momento.
 - Trae cosas que encontró y te las enseña antes de guardarlas. A veces es un calcetín. A veces es un sombrero, y se va directo a su clóset.
 - Está pendiente de tu cursor. Si lo dejas quieto cerca de él un rato, de pronto encuentra algo que barrer. Si lo dejas a su alcance, a lo mejor se le avienta. Si le haces boop demasiadas veces, intenta robártelo.
+- Teje, lee, pinta, toca la guitarra y en las noches mira las estrellas con un telescopio.
 - Algunas cosas pasan muy de vez en cuando. No vamos a decir cuáles.
 
 Se hace a un lado cuando un juego, un video o una presentación ocupa toda la pantalla.
+
+## Invierno
+
+Del 21 de diciembre al 20 de marzo, de vez en cuando nieva en tu escritorio. La nieve se junta encima de tus ventanas y se derrite después de un rato. Él atrapa copos, hace muñecos de nieve que se quedan ahí hasta que se derrite la nieve, patina, se avienta en trineo por una ventana, toma chocolate caliente tapado con una cobija y de vez en cuando le avienta una bola de nieve a tu cursor. También encuentra gorros de invierno y cosas que solo aparecen en invierno.
+
+Si prefieres no tener nieve en la pantalla, apaga **Temporadas** en la madriguera. Él sigue paseándose como siempre.
 
 ## Cómo jugar con él
 
@@ -28,7 +35,7 @@ Se hace a un lado cuando un juego, un video o una presentación ocupa toda la pa
 | **Arrastrar** | Lo levantas del pescuezo. Suéltalo a medio columpio para lanzarlo. |
 | **Sobar** | Pasa el cursor de un lado a otro encima de él para acariciarlo. |
 | **Clic derecho** | Su menú: visitar la madriguera, aventarle un antojito, mandarlo a casa, sonido. |
-| **Ícono de la bandeja** | Abre la madriguera. |
+| **Ícono de la bandeja** (barra de menús en Mac) | Abre la madriguera. |
 
 Sobre los antojitos: las fresas y las donas no dan problema. Los mapaches lavan su comida antes de comérsela. El algodón de azúcar es casi puro aire con azúcar. Ya aprenderá.
 
@@ -38,27 +45,47 @@ Sobre los antojitos: las fresas y las donas no dan problema. Los mapaches lavan 
 
 Su casa, y donde cambias las cosas. Haz clic en cualquier cosa para probársela.
 
-- **Clóset**: 15 sombreros y 6 cosas para el cuello. Empiezas con unos cuantos; el resto los encuentra él cuando sale a hurgar.
-- **Escondite**: 24 cosas que puede encontrar en tu escritorio, y cuántas veces encontró cada una.
+- **Clóset**: 19 sombreros y 8 cosas para el cuello. Empiezas con unos cuantos; el resto los encuentra él cuando sale a hurgar.
+- **Sala**: también trae muebles a casa. Haz clic en una pared, una esquina, el piso o el techo para cambiar lo que hay ahí.
+- **Escondite**: 28 cosas que puede encontrar en tu escritorio, y cuántas veces encontró cada una.
 - **Pelaje y estambre**: 8 pelajes y 8 colores para la bufanda, la pañoleta y compañía.
-- **Ajustes**: tamaño, sonido, cuánta travesura hace, si arranca con Windows, e inglés o español.
+- **Ajustes**: tamaño, sonido, cuánta travesura hace, si sale solo cuando prendes la computadora, temporadas, e inglés o español.
 - Haz clic en el letrero de arriba a la izquierda para cambiarle el nombre.
+
+## Abrirlo la primera vez
+
+**Windows**: la descarga no tiene firma digital, así que la primera vez SmartScreen puede advertirte. Elige **Más información** y luego **Ejecutar de todas formas**.
+
+**Mac**: la app tampoco está firmada por Apple, así que la primera vez lleva unos pasos extra.
+
+1. Descomprímela y arrastra **Tomcoonery** a tu carpeta de Aplicaciones.
+2. Ábrela. macOS dice que no puede revisarla. Elige **OK**.
+3. Abre **Ajustes del Sistema > Privacidad y seguridad**, baja hasta el final y elige **Abrir de todos modos** junto a Tomcoonery.
+4. Confirma con tu contraseña. De ahí en adelante abre como cualquier otra app.
 
 ## Notas
 
-- La descarga no tiene firma digital, así que la primera vez Windows SmartScreen puede advertirte. Elige **Más información** y luego **Ejecutar de todas formas**.
-- Su memoria vive en `%APPDATA%\Tomcoonery\raccoon.ini`. Para quitarlo: dile **Adiós** desde su menú y borra el exe y esa carpeta. Si activaste "Con Windows", desactívalo antes en la madriguera.
-- Usa alrededor de 0.1% de CPU y 25 MB de memoria mientras anda afuera.
+- Su memoria vive en `%APPDATA%\Tomcoonery\raccoon.ini` en Windows y en `~/Library/Application Support/Tomcoonery/raccoon.ini` en Mac.
+- Para quitarlo: apaga **Al encender** en la madriguera, dile **Adiós** desde su menú y borra la app y esa carpeta.
+- Es ligero: no lo vas a notar en el Administrador de tareas ni en el Monitor de Actividad.
 
 ## Compilar
 
-C simple y la API de Win32, sin librerías. El pixel art, la tipografía y todos los sonidos los genera el propio programa, así que no hay archivos de recursos. Necesitas gcc de [MinGW-w64](https://winlibs.com) en tu PATH:
+C simple, sin librerías. El pixel art, la tipografía y todos los sonidos los genera el propio programa, así que no hay archivos de recursos.
+
+En Windows necesitas gcc de [MinGW-w64](https://winlibs.com) en tu PATH:
 
 ```
 build.bat
 ```
 
-Eso genera `Tomcoonery.exe`.
+Eso genera `Tomcoonery.exe`. En Mac necesitas las herramientas de línea de comandos de Xcode (`xcode-select --install`):
+
+```
+./build-mac.sh
+```
+
+Eso genera `build/Tomcoonery.app` y un zip.
 
 ## Licencia
 
