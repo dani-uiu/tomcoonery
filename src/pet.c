@@ -53,6 +53,7 @@ void pet_init(Pet *p, int scale, u32 seed) {
 void pet_start(Pet *p, Act a) {
     if (a != A_WALK && a != A_LAND && a != A_FALL) p->last = p->act == A_WALK ? p->last : p->act;
     if (p->act == A_PIGEON && a != A_PIGEON && p->t > 1.4f) p->got_hat(HAT_PIGEON);
+    if (p->act == A_DANCE && a != A_DANCE && p->t < p->dur - .3f && p->sfx) p->sfx(SFX_HUSH);   // the music stops when the dancing does
     if (a != A_PIGEON && a != A_SUIT) p->hat_over = -1;
     if (a != A_SUIT && a != A_HOLE_IN && a != A_AWAY) p->suit = false;
     if (a != A_FALL && a != A_UMBRELLA && a != A_HELD && a != A_LAND) p->snatch = false;
@@ -365,8 +366,14 @@ void pet_draw(const Pet *p, Canvas *c) {
         const Bit *b = &p->bit[i];
         sprite_mid(c, b->art, OX + (int)roundf(b->x - p->x / p->S), OY + (int)roundf(b->y - p->y / p->S), &pal, false);
     }
-    if (p->bubble_t > 0 && p->bubble) {
-        int by = OY - 55 - (look.hat ? 5 : 0), bx = OX + (p->dir > 0 ? 8 : -22), w, h;
+    if (p->bubble_t > 0 && p->bubble) {                 // it hangs over his head, wherever his head is right now
+        const Pose *q = &p->pose;
+        float hx = q->hip.x + q->lean + q->head.x, hy = q->hip.y - 4 + q->squash * .6f + q->head.y + (p->inbox ? 0 : p->sink);
+        if (p->inbox) { hx = 0; hy = -5; }                // only the box shows, and its top is lower than his head
+        if (p->act == A_HELD) { hx = 0; hy = -13; }
+        int cx = OX + (int)roundf(hx); if (p->dir < 0) cx = CW - 1 - cx;
+        int by = OY - 53 + (int)roundf(hy + 13) - (look.hat ? 5 : 0), bx = cx + (p->dir > 0 ? 8 : -21), w, h;
+        if (by < 0) by = 0;
         sprite(c, ART_BUBBLE, bx, by, &pal, false);
         sprite_size(p->bubble, &w, &h);
         sprite(c, p->bubble, bx + 7 - (w - 1) / 2, by + 6 - h / 2, &pal, false);

@@ -1,4 +1,5 @@
 #include "../sound.h"
+#include "../pet.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdlib.h>
@@ -18,6 +19,8 @@ void sound_tick(void) { for (int i = 0; i < 4; i++) if (voice[i].dev && voice[i]
 void sound_stop(void) { for (int i = 0; i < 4; i++) if (voice[i].dev) hush(i); }
 
 void sound_play(int id, int volume) {
+    if (id == SFX_HUSH) { sound_stop(); return; }
+    if (id < 0 || id >= SFXS) return;
     if (!volume) return;
     sound_tick();
     for (int i = 0; i < 4; i++) if (!voice[i].dev) {

@@ -921,7 +921,7 @@ void acts_tick(Pet *p, const World *w, float dt) {
         float s = sinf(c * 16);
         hands(q, 5, -9 + s * 2, 13, -18); q->eyes = fmodf(t, 4) > 2 ? EYE_HAPPY : EYE_BLINK; q->mouth = MOUTH_SMILE; q->head.x = sinf(c * 4) > 0;
         front(p, ART_GUITAR, 9, -2);
-        if (every(p, 3.5f, dt)) p->sfx(SFX_TUNE);
+        if (every(p, 2.2f, dt)) p->sfx(SFX_STRUM);
         if (every(p, .5f, dt)) emit(p, (int)(t * 2) & 1 ? ART_NOTE1 : ART_NOTE2, 14, -24, 10, -18, 0, 1.1f);
         break;
     }

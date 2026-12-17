@@ -1,6 +1,7 @@
 // Plays the synthesised noises. Each one is a short WAV made in memory.
 #import "mac.h"
 #include "../sound.h"
+#include "../pet.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,7 +26,8 @@ void sound_tick(void) {
 void sound_stop(void) { for (NSSound *s in voices) [s stop]; [voices removeAllObjects]; }
 
 void sound_play(int id, int volume) {
-    if (!volume) return;
+    if (id == SFX_HUSH) { sound_stop(); return; }
+    if (id < 0 || id >= SFXS || !volume) return;
     if (!voices) voices = [NSMutableArray array];
     sound_tick();
     if (voices.count >= 4) return;

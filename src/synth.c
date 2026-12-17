@@ -59,6 +59,7 @@ int16_t *sound_render(int id, int *samples) {
         [SFX_BOOP] = .16f, [SFX_PURR] = 1.25f, [SFX_THUD] = .18f, [SFX_WHISTLE_DOWN] = 1.f, [SFX_KNOCK] = .9f, [SFX_WHISTLE] = 4.6f, [SFX_POP] = .12f,
         [SFX_INFLATE] = 1.15f, [SFX_TADA] = .75f, [SFX_SPLASH] = .5f, [SFX_MUNCH] = .4f, [SFX_SAD] = 1.9f, [SFX_TUNE] = 7.5f, [SFX_SNEEZE] = .42f,
         [SFX_HOLE] = .28f, [SFX_ALERT] = .5f, [SFX_PLOP] = .16f, [SFX_UFO] = 3.6f, [SFX_COO] = 1.2f, [SFX_CLICK] = .05f, [SFX_SWISH] = .16f, [SFX_DIZZY] = 1.6f,
+        [SFX_STRUM] = 1.7f,
     };
     total = (int)(secs[id] * RATE); seed = 1234567u + (u32)id * 99991u + (u32)rand();
     mixbuf = calloc((size_t)total, sizeof *mixbuf);
@@ -106,6 +107,13 @@ int16_t *sound_render(int id, int *samples) {
     case SFX_CLICK: tone(0, .035f, 900 * r, 700 * r, .28f, TRI, 0, 3); break;
     case SFX_SWISH: hiss(0, .15f, 700 * r, 2600, .5f, .22f, .8f); break;
     case SFX_DIZZY: for (int i = 0; i < 6; i++) { float f = 2100 + (i % 3) * 260; tone(i * .25f, .07f, f, f * 1.3f, .11f, SINE, 0, .5f); tone(i * .25f + .08f, .07f, f * 1.25f, f, .1f, SINE, 0, .5f); } break;
+    case SFX_STRUM: {                                   // one strum down the strings, a different chord each time
+        static const signed char chord[4][4] = { { 48, 55, 64, 67 }, { 45, 52, 60, 64 }, { 41, 53, 57, 60 }, { 43, 50, 59, 62 } };
+        const signed char *n = chord[rand() % 4];
+        for (int i = 0; i < 4; i++) { float f = midi(n[i] + 12); tone(i * .035f, 1.6f - i * .035f, f, f, .16f, TRI, .003f, 5.5f); tone(i * .035f, .5f, f * 2, f * 2, .04f, SINE, 0, 6); }
+        hiss(0, .05f, 2600, 1800, .6f, .1f, 3);
+        break;
+    }
     default: break;
     }
     int16_t *out = malloc((size_t)total * 2);

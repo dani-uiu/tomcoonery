@@ -203,7 +203,7 @@ static void item(Canvas *c, void (*d)(Canvas *, intptr_t, int, int), intptr_t a,
 
 // ---- the room he lives in ---------------------------------------------------
 
-static void tenant_noise(int id) { if (id != SFX_TUNE) app_sound(id); }
+static void tenant_noise(int id) { if (id != SFX_TUNE && id != SFX_HUSH) app_sound(id); }
 static void nothing(int i) { (void)i; }
 static void nobody(void) {}
 static bool no_windows(intptr_t id, Area *o) { (void)id; (void)o; return false; }
