@@ -350,7 +350,7 @@ void acts_tick(Pet *p, const World *w, float dt) {
             q->rot = p->spin * t;
             if (p->goalx && !p->thrown && !p->snatch && (p->goal.y - p->fall_from) / S > 130 && v > 90) { pet_start(p, A_UMBRELLA); p->dur = 60; }
         }
-        if (p->snatch && p->loot_now == LOOT_EMPTY && cursor_near(p, w, 26)) {
+        if (p->snatch && p->loot_now == LOOT_EMPTY && !p->toy && cursor_near(p, w, 30)) {
             p->loot_now = LOOT_CURSOR; p->sfx(SFX_SWISH);
             for (int i = 0; i < 3; i++) emit(p, ART_STAR, rnd(p, -4, 14), rnd(p, -44, -30), rnd(p, -30, 30), rnd(p, -40, 0), 90, .5f);
         }
@@ -684,7 +684,7 @@ void acts_tick(Pet *p, const World *w, float dt) {
         p->dir = w->cx < p->x ? -1 : 1;
         if (t >= d) {
             float h = clampf(p->y - w->cy - 24 * S, 10 * S, 70 * S), vy = sqrtf(2 * G * S * h), vx = (w->cx - p->x) / (vy / (G * S));
-            p->goalx = 0; fall(p, clampf(vx, -200 * S, 200 * S), -vy); p->snatch = true; p->loot_now = LOOT_MISSED; p->sfx(SFX_SWISH);
+            p->goalx = 0; fall(p, clampf(vx, -200 * S, 200 * S), -vy); p->snatch = true; p->loot_now = LOOT_EMPTY; p->sfx(SFX_SWISH);
         }
         return;
     case A_PAWS:                                        // he was so sure
