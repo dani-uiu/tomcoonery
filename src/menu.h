@@ -5,9 +5,9 @@
 #include <stdint.h>
 #include "rig.h"
 
-enum { MENU_OPEN = 1, MENU_BERRY, MENU_DONUT, MENU_COTTON, MENU_HOME, MENU_SOUND, MENU_QUIT };
+enum { MENU_OPEN = 1, MENU_BERRY, MENU_DONUT, MENU_COTTON, MENU_HOME, MENU_SOUND, MENU_QUIT, MENU_YARN, MENU_SHELL };
 
-typedef struct { bool at_home, can_snack, sound; Look look; } MenuInfo;
+typedef struct { bool at_home, can_snack, sound, can_play, toy_out; Look look; } MenuInfo;
 
 void menu_init(void);
 void menu_open(int x, int y, const MenuInfo *info);    // x, y: the pointer, in screen coordinates

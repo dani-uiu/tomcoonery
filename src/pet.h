@@ -33,6 +33,8 @@ typedef enum {
     A_SNOWLOOK, A_SNOWMAN, A_SKATE, A_SNOWBALL, A_SLED, A_COCOA,
     // hobbies
     A_KNIT, A_READ, A_PAINT, A_GUITAR, A_SCOPE,
+    // games
+    A_TEASE, A_YARN, A_SHELL,
     ACTS
 } Act;
 #define ACTS_MAX 64
@@ -88,6 +90,8 @@ typedef struct Pet {
     bool snow, snowing; float snow_depth;      // winter and you want it; snow coming down now; how deep on the window tops
     float rare_t; u32 rare_seen; bool visitor; struct Pet *other;
     bool inbox, snatch, at_home, hidden, leaving;
+    bool toy, toy_caught;                      // the yarn on your cursor is out; he got it
+    float shell_cx; int shell_slot[3], shell_from[3], shell_in, shell_round, shell_swaps, shell_a, shell_b, shell_pick; float shell_u, shell_hint;
 
     // hooks for the outside world
     void (*sfx)(int id);
@@ -105,6 +109,8 @@ void pet_press(Pet *p, const World *w);
 void pet_release(Pet *p, const World *w, float vx, float vy, bool moved);
 void pet_grab(Pet *p, const World *w);
 void pet_snack(Pet *p, int kind, float x, float y);
+void pet_toy(Pet *p, bool on);                         // the ball of yarn on your cursor
+void pet_shell(Pet *p, const World *w);               // three boxes, guess which one he is in
 void pet_go_home(Pet *p);                              // dives down a hole and stays there
 void pet_come_back(Pet *p, const World *w);
 void pet_quit(Pet *p);                                 // the same, for good
@@ -124,7 +130,8 @@ const Ledge *floor_at(const World *w, float x, float y);
 Area monitor_at(const World *w, float x, float y);
 void emit(Pet *p, const char *art, float x, float y, float vx, float vy, float g, float life);
 void bubble(Pet *p, const char *symbol, float secs);
-void drop_through(Pet *p, const World *w, float dt);  // one tick of falling, umbrella or not
+void drop_through(Pet *p, const World *w, float dt);
+void acts_shell_click(Pet *p, const World *w);  // one tick of falling, umbrella or not
 #define OFF ((intptr_t)-1)                              // standing on nothing
 enum { LOOT_EMPTY = -1, LOOT_MISSED = -2 };              // loot_now when his paws are empty
 enum { THING_HAT = LOOT, THING_FURN = LOOT + HATS };      // what he carries: loot, then hats, then furniture

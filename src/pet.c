@@ -1,4 +1,5 @@
 #include "pet.h"
+#include "sky.h"
 #include <math.h>
 #include <string.h>
 
@@ -75,7 +76,7 @@ void pet_enter(Pet *p, const World *w) {
 // ---- mouse ----------------------------------------------------------------
 
 void pet_press(Pet *p, const World *w) {
-    (void)w;
+    if (p->act == A_SHELL) { acts_shell_click(p, w); return; }
     if (p->hidden || p->act == A_HOLE_IN || p->act == A_HOLE_OUT || p->act == A_UFO) return;
     p->clicks++; p->click_t = 2.2f;
     if (p->act == A_BALLOON) { p->sfx(SFX_POP); for (int i = 0; i < 5; i++) emit(p, ART_CRUMB, 6, -50, rnd(p, -40, 40), rnd(p, -50, 10), 200, .5f); fall(p, p->vx, 0); return; }
@@ -101,6 +102,15 @@ void pet_release(Pet *p, const World *w, float vx, float vy, bool moved) {
     fall(p, vx, vy);
     if (v > 170 * S) { p->thrown = true; p->spin = clampf(vx / S * .035f, -14, 14) * p->dir; }
     if (dizzy) p->shake = 99;
+}
+void pet_toy(Pet *p, bool on) {
+    sky_toy(on, p->look.accent); p->toy = on; p->toy_caught = false;
+    if (on && p->on != OFF && !p->hidden && p->act != A_HELD) pet_start(p, A_TEASE);
+}
+void pet_shell(Pet *p, const World *w) {
+    (void)w;
+    if (p->hidden || p->on == OFF || p->act == A_HELD) return;
+    p->shell_round = 0; pet_start(p, A_SHELL);
 }
 void pet_snack(Pet *p, int kind, float x, float y) {
     p->snack = kind; p->snackx = x; p->snacky = y; p->snackvy = 0; p->snack_rest = false; p->snack_seen = false;
@@ -166,6 +176,7 @@ static void land(Pet *p, const Ledge *l, const World *w) {
     if (v > 150) { emit(p, ART_PUFF1, -10, 0, -26, -8, 0, .35f); emit(p, ART_PUFF1, 10, 0, 26, -8, 0, .35f); }
     bool snatch = p->snatch;
     p->shake = 0; p->snatch = false;
+    if (snatch && p->toy_caught) { pet_start(p, A_YARN); return; }   // got the yarn: straight on his back with it
     if (snatch) { pet_start(p, p->loot_now == LOOT_CURSOR ? A_SHOW : A_PAWS); return; }
     pet_start(p, hard ? A_DIZZY : A_LAND);
 }

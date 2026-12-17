@@ -21,6 +21,8 @@ static float depth, until, next_snow = 20, clock;
 static Flake flake[FLAKES]; static int nflake;
 static Thing thing[8]; static int nthing;
 static unsigned seed = 12345;
+static struct { bool on; float x, y, vx, vy, spin; int accent; } toy;
+enum { TOY_LEN = 30 };                                  // thread, in art pixels
 
 static float frand(float a, float b) { seed = seed * 1103515245u + 12345u; return a + (b - a) * ((seed >> 8) & 0xFFFF) / 65535.f; }
 
@@ -74,7 +76,41 @@ void sky_throw(float x0, float y0, float x1, float y1) { add((Thing){ O_BALL, 0,
 
 bool sky_snowing(void) { return falling; }
 float sky_depth(void) { return depth; }
-bool sky_awake(void) { return falling || depth > 0 || nflake || nthing; }
+bool sky_awake(void) { return falling || depth > 0 || nflake || nthing || toy.on; }
+
+void sky_toy(bool on, int accent) {
+    if (on && !toy.on && world) { toy.x = world->cx; toy.y = world->cy + 6 * S; toy.vx = toy.vy = 0; }
+    toy.on = on; toy.accent = accent;
+}
+bool sky_toy_at(float *x, float *y, float *vx, float *vy) {
+    if (!toy.on) return false;
+    *x = toy.x; *y = toy.y; if (vx) *vx = toy.vx; if (vy) *vy = toy.vy;
+    return true;
+}
+void sky_toy_hit(float vx, float vy) { toy.vx += vx; toy.vy += vy; }
+
+static void toy_tick(float dt) {                        // a weight on a string that only pulls when it is taut
+    if (!toy.on || !world) return;
+    float ax = world->cx, ay = world->cy, L = TOY_LEN * S;
+    toy.vy += 520.f * S * dt;
+    toy.vx *= 1 - 1.2f * dt; toy.vy *= 1 - .6f * dt;
+    float ny = toy.y + toy.vy * dt, nx = toy.x + toy.vx * dt;
+    for (int i = 0; i < world->ledges; i++) {           // it can rest on a window top
+        const Ledge *l = &world->ledge[i];
+        if (toy.vy > 0 && toy.y <= l->y - 3 * S && ny > l->y - 3 * S && nx >= l->x0 && nx <= l->x1) {
+            ny = l->y - 3 * S; toy.vy *= -.25f; toy.vx *= .8f;
+        }
+    }
+    float dx = nx - ax, dy = ny - ay, d = sqrtf(dx * dx + dy * dy);
+    if (d > L) {
+        nx = ax + dx / d * L; ny = ay + dy / d * L;
+        float ux = dx / d, uy = dy / d, out = toy.vx * ux + toy.vy * uy;   // take away the speed along the thread
+        if (out > 0) { toy.vx -= out * ux; toy.vy -= out * uy; }
+    }
+    toy.vx = (nx - toy.x) / dt * .5f + toy.vx * .5f; toy.vy = (ny - toy.y) / dt * .5f + toy.vy * .5f;
+    toy.spin += toy.vx * dt / (3 * S);
+    toy.x = nx; toy.y = ny;
+}
 
 void sky_tick(const World *w, bool on, int scale, float dt) {
     world = w; S = scale < 1 ? 1 : scale; season = on; clock += dt;
@@ -96,6 +132,7 @@ void sky_tick(const World *w, bool on, int scale, float dt) {
     }
     if (!season && nflake) nflake = 0;
 
+    toy_tick(dt);
     for (int i = 0; i < nthing; i++) {
         Thing *o = &thing[i];
         o->t += dt;
@@ -176,6 +213,21 @@ void sky_draw(Canvas *c, float x0, float y0, int scale) {
         }
         case O_SPLAT: stamp(ART_SPLAT, o->x, o->y + 6 * S, false); break;
         }
+    }
+    if (toy.on) {                                       // the thread sags when it is slack
+        float ax = world->cx, ay = world->cy, bx = toy.x, by = toy.y - 3 * S;
+        float d = sqrtf((bx - ax) * (bx - ax) + (by - ay) * (by - ay)), sag = fmaxf(0, TOY_LEN * S - d) * .5f;
+        int n = (int)(d / S) + 2;
+        u32 tc = 0xFF000000u | accent_colour(toy.accent);
+        for (int i = 1; i < n; i++) {
+            float u = (float)i / n;
+            dot(ax + (bx - ax) * u, ay + (by - ay) * u + sinf(u * 3.14159f) * sag, tc);
+        }
+        Look l = { 0, 0, 0, toy.accent }; Pal keep = pal; rig_palette(&pal, &l);
+        static const char *const turn[4] = { ART_YARNBALL1, ART_YARNBALL2, ART_YARNBALL3, ART_YARNBALL4 };
+        int k = ((int)floorf(toy.spin * 2) % 4 + 4) % 4;
+        stamp(turn[k], toy.x, toy.y + 3 * S, false);
+        pal = keep;
     }
     for (int i = 0; i < nflake; i++) {
         const Flake *f = &flake[i];

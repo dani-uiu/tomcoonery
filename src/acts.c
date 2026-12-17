@@ -147,6 +147,8 @@ void acts_choose(Pet *p, const World *w) {
     if (p->on == OFF) { p->goalx = 0; fall(p, 0, 0); return; }
     if (p->visitor) { pet_start(p, A_TWIN); return; }
     if (p->at_home || p->leaving) { pet_start(p, A_HOLE_IN); return; }
+    if (p->toy_caught) { pet_start(p, A_YARN); return; }
+    if (p->toy) { pet_start(p, A_TEASE); return; }
 
     const Ledge *food = snack_ledge(p, w);
     if (food) {
@@ -224,6 +226,7 @@ void acts_begin(Pet *p, const World *w) {
         [A_TINY] = {5.5f,5.5f}, [A_PIGEON] = {12,12}, [A_UFO] = {9,9}, [A_REFUND] = {30,30}, [A_SUIT] = {120,120}, [A_TWIN] = {40,40},
         [A_SNOWLOOK] = {6,6}, [A_SNOWMAN] = {9.5f,9.5f}, [A_SKATE] = {10,18}, [A_SNOWBALL] = {4.2f,4.2f}, [A_SLED] = {60,60}, [A_COCOA] = {15,35},
         [A_KNIT] = {20,45}, [A_READ] = {20,50}, [A_PAINT] = {12,20}, [A_GUITAR] = {10,20}, [A_SCOPE] = {15,30},
+        [A_TEASE] = {90,90}, [A_YARN] = {7,9}, [A_SHELL] = {600,600},
     };
     if (p->dur > 0) return;
     p->dur = rnd(p, len[p->act][0], len[p->act][1]);
@@ -246,6 +249,11 @@ void acts_begin(Pet *p, const World *w) {
     }
     case A_SLED: p->dir = p->x - p->at.x0 < p->at.x1 - p->x ? 1 : -1; p->sfx(SFX_SWISH); break;
     case A_SNOWBALL: p->dir = w->cx < p->x ? -1 : 1; break;
+    case A_YARN: p->side = rnd(p, 0, 1) < .3f; p->sfx(SFX_POP); break;
+    case A_SHELL:
+        p->dir = 1; p->shell_cx = keep_on(p, p->x, 62); p->shell_in = 1; p->shell_pick = -1; p->side = 0; p->aux = 0;
+        for (int i = 0; i < 3; i++) p->shell_slot[i] = i;
+        break;
     case A_SCOPE: case A_PAINT: if ((p->dir > 0 ? p->at.x1 - p->x : p->x - p->at.x0) < 40 * p->S) p->dir = -p->dir; break;
     default: break;
     }
@@ -346,11 +354,20 @@ void acts_tick(Pet *p, const World *w, float dt) {
             p->loot_now = LOOT_CURSOR; p->sfx(SFX_SWISH);
             for (int i = 0; i < 3; i++) emit(p, ART_STAR, rnd(p, -4, 14), rnd(p, -44, -30), rnd(p, -30, 30), rnd(p, -40, 0), 90, .5f);
         }
+        if (p->snatch && p->toy && !p->toy_caught) {   // jumped for the yarn
+            float bx, by;
+            if (sky_toy_at(&bx, &by, 0, 0) && fabsf(bx - p->x - p->dir * 6 * S) < 14 * S && fabsf(by - p->y + 26 * S) < 16 * S) {
+                sky_toy(false, p->look.accent); p->toy_caught = true; p->sfx(SFX_POP);
+                for (int i = 0; i < 3; i++) emit(p, ART_STAR, rnd(p, -4, 14), rnd(p, -44, -30), rnd(p, -30, 30), rnd(p, -40, 0), 90, .5f);
+            }
+        }
+        if (p->toy_caught) hold(p, ART_YARN, 9, -24);
         carry_loot(p);
         drop_through(p, w, dt);
         return;
     }
     case A_LAND:
+        if (p->toy_caught) hold(p, ART_YARN, 9, -10);
         q->squash = 2.4f * (1 - k); q->hip.y = -9 + 3 * (1 - k); q->eyes = EYE_BLINK; q->ears = EAR_FLAT; hands(q, 9, -5, -9, -5);
         carry_loot(p); p->goalx = 0;
         break;
@@ -935,13 +952,168 @@ void acts_tick(Pet *p, const World *w, float dt) {
         if (o->step == 1) { q->eyes = o->t > 1 ? EYE_SLY : EYE_WIDE; if (o->t > .5f && o->t < .6f) bubble(p, ART_SYM_WHAT, 1.2f); }
         return;
     }
+
+    // ---- games ----
+    case A_TEASE: {                                     // the yarn on your cursor
+        float bx, by, bvx, bvy;
+        if (!p->toy || !sky_toy_at(&bx, &by, &bvx, &bvy)) { t = d; break; }
+        if (t >= d) { sky_toy(false, p->look.accent); p->toy = false; break; }   // a minute and a half is plenty: he lets it go
+        float dx = (bx - p->x) / S, h = (p->y - by) / S, ax = fabsf(dx), speed = sqrtf(bvx * bvx + bvy * bvy) / S;
+        if (p->step == 0 && ax > 3) p->dir = dx < 0 ? -1 : 1;
+        look_at(p, bx, by);
+        if (p->step == 1) {                             // swat
+            float u = (t - p->aux) / .45f;
+            hands(q, 11 + sinf(u * PI) * 2, -20 - sinf(u * PI) * 9, 3, -13); q->eyes = EYE_WIDE; q->mouth = MOUTH_O; q->lean = 2;
+            q->foot[1].y = -sinf(u * PI) * 2;
+            if (u > .4f && !p->side) { p->side = 1; p->sfx(SFX_SWISH); sky_toy_hit(p->dir * rnd(p, 80, 150) * S, -rnd(p, 140, 230) * S); }
+            if (u >= 1) { p->step = 0; p->aux = t; }
+            return;
+        }
+        if (p->step == 2) {                             // wiggle wiggle
+            crouch(q); q->head = (V2){ 3, 2 }; q->lean = sinf(t * 26) * 1.2f; q->eyes = EYE_WIDE; q->looky = -1; hands(q, 9, -2, 5, -2);
+            if (t - p->aux > .55f) {
+                float hh = clampf(h - 18, 12, 75) * S, vy = sqrtf(2 * G * S * hh), vx = clampf((bx - p->x) / (vy / (G * S)), -160 * S, 160 * S);
+                p->goalx = 0; fall(p, vx, -vy); p->snatch = true; p->loot_now = LOOT_MISSED; p->sfx(SFX_SWISH);
+            }
+            return;
+        }
+        if (h < 10 && ax < 14) {                        // you let it touch the ground: his
+            sky_toy(false, p->look.accent); p->toy_caught = true; pet_start(p, A_YARN); return;
+        }
+        if (ax > 42) {                                  // after it
+            run(p, dt); float x = keep_on(p, p->x, 8);
+            if (x != p->x) { p->x = x; hands(q, 9, -14, -9, -14); q->eyes = EYE_SAD; }
+            return;
+        }
+        bool ready = t - p->aux > .6f;
+        if (ready && ax < 22 && h >= 10 && h < 42) { p->step = 1; p->aux = t; p->side = 0; return; }
+        if (ready && ax < 36 && h >= 42 && h < 100 && speed < 70) { p->step = 2; p->aux = t; return; }
+        crouch(q); q->squash = .9f; q->head.y = 2; q->looky = h > 30 ? -1 : 0; q->eyes = speed > 90 ? EYE_WIDE : EYE_OPEN;
+        hands(q, 8, -3, 4, -3);
+        if (ax > 16) { p->sneak = true; stride(p, dt, 22, 6); p->sneak = false; crouch(q); q->squash = .9f; p->x = keep_on(p, p->x, 8); }
+        return;
+    }
+    case A_YARN: {                                      // all his
+        bool tangled = p->side, caught = tangled && t > 2.6f && t < d - 1;
+        float s = sinf(c * 15), u = clampf((t - .2f) / .3f, 0, 1);
+        p->toy = false;
+        if (t < d - .8f || caught) {                    // flops down on his bum, yarn on his belly, feet going
+            float tc = fmodf(t, 1.7f), up = tc < .55f ? sinf(tc / .55f * PI) : 0;   // now and then it goes up in the air
+            q->hip = (V2){ -4, -7 + u * 0 }; q->squash = .55f * u; q->head = (V2){ 2, 3 };
+            q->foot[0] = (V2){ 6 + s * 2, -2 - fmaxf(s, 0) * 4 }; q->foot[1] = (V2){ 10 - s * 2, -1 - fmaxf(-s, 0) * 4 };
+            hands(q, 10, -15 - up * 8 + s, 4, -14 - up * 8 - s); q->hands_front = true; q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; q->lookx = 1; q->looky = up > .2f ? -1 : 1;
+            hold(p, ART_YARN, 8 + s, -10 - up * 16);
+            if (caught) {
+                float w2 = sinf(c * 9);
+                q->eyes = EYE_WIDE; q->mouth = MOUTH_O; q->looky = 1; q->lookx = 0; q->lean = w2 > 0 ? 1 : -1;
+                q->foot[0] = (V2){ 5, -1 }; q->foot[1] = (V2){ 9, -1 }; hands(q, 8, -12, 3, -11);
+                hold(p, ART_YARN, 7, -8);
+                front(p, ART_TANGLE, 2 + w2, -4);
+                if (p->step == 0) { p->step = 1; bubble(p, ART_SYM_DOTS, 1.6f); }
+            }
+            return;
+        }
+        float v = clampf((t - (d - .8f)) / .8f, 0, 1);  // up again
+        q->hip = (V2){ -4 * (1 - v), -7 - 2 * v }; q->squash = .55f * (1 - v);
+        if (tangled) { if (p->step == 1) { p->step = 2; p->sfx(SFX_SWISH); for (int i = 0; i < 6; i++) emit(p, ART_FLAKE3, rnd(p, -8, 8), -12, rnd(p, -60, 60), rnd(p, -90, -30), 300, .6f); } hop(q, v); q->eyes = EYE_BLINK; }
+        else { q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; hands(q, 7, -13, 4, -13); q->hands_front = true; hold(p, ART_YARN, 7, -9); if (p->step == 0) { p->step = 1; bubble(p, ART_SYM_HEART, 1.4f); } }
+        if (t >= d) { p->toy_caught = false; break; }
+        return;
+    }
+    case A_SHELL: {                                     // three boxes, and he is in one of them
+        static const float SL[3] = { -30, 0, 30 };
+        float cx = p->shell_cx, bxs[3], bys[3]; bool show[3] = { true, true, true };
+        p->dir = 1;
+        for (int i = 0; i < 3; i++) { bxs[i] = SL[p->shell_slot[i]]; bys[i] = 0; }
+        if (p->step == 0) {                             // boxes come down, he waves, in he goes
+            if (fabsf(p->x - cx) > 2 * S && t < 3) { p->dir = cx < p->x ? -1 : 1; stride(p, dt, 60, 12); if ((cx - p->x) * p->dir < 0) p->x = cx; p->aux = t; return; }
+            p->x = cx; float u = t - p->aux;
+            for (int i = 0; i < 3; i++) { float k2 = clampf((u - i * .12f) / .3f, 0, 1); bys[i] = -50 * (1 - k2) * (1 - k2); if (k2 < 1) show[i] = u > i * .12f; }
+            if (u > .2f && u < .5f && p->shell_round == 0 && !p->side) { p->side = 1; p->sfx(SFX_PLOP); }
+            if (u < 1.1f) { q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; hands(q, 10, -26 + sinf(c * 12) * 2, -8, -8); q->lookx = 1; }
+            else { float v = clampf((u - 1.1f) / .45f, 0, 1); hop(q, fminf(v * 2, 1)); p->clip = true; p->sink = v < .5f ? 0 : (v - .5f) * 2 * 36; q->eyes = EYE_SLY; }
+            if (u > 1.7f) { p->step = 1; p->sink = 36; p->shell_swaps = 3 + 2 * p->shell_round; p->shell_u = 0; p->shell_a = -1; p->side = 0; }
+        }
+        else if (p->step == 1) {                        // shuffle
+            p->clip = true; p->sink = 36;
+            float sd = fmaxf(.22f, .5f - .07f * p->shell_round);
+            if (p->shell_a < 0) { p->shell_a = (int)rnd(p, 0, 3) % 3; p->shell_b = (p->shell_a + 1 + (int)rnd(p, 0, 2) % 2) % 3; p->shell_u = 0; }
+            p->shell_u += dt / sd;
+            float u = fminf(p->shell_u, 1), e = u * u * (3 - 2 * u);
+            int a = p->shell_a, b = p->shell_b;
+            float xa = SL[p->shell_slot[a]], xb = SL[p->shell_slot[b]];
+            bxs[a] = xa + (xb - xa) * e; bys[a] = -sinf(u * PI) * 12;
+            bxs[b] = xb + (xa - xb) * e;
+            if (p->shell_u >= 1) {
+                int tmp = p->shell_slot[a]; p->shell_slot[a] = p->shell_slot[b]; p->shell_slot[b] = tmp;
+                p->sfx(SFX_CLICK); p->shell_a = -1;
+                if (--p->shell_swaps <= 0) { p->step = 2; p->aux = t; }
+            }
+        }
+        else if (p->step == 2) {                        // your turn
+            p->clip = true; p->sink = 36;
+            float wait = t - p->aux;
+            if (wait > 5 && fmodf(wait, 3) < .7f) {     // a little help
+                float tx = SL[p->shell_slot[p->shell_in]];
+                float ph = fmodf(wait, 3) / .7f, rise = sinf(ph * PI);           // up, a wiggle, and back down
+                front(p, ART_TAILTIP, (cx - p->x) / S + tx + 6 + sinf(c * 14) * 1.2f, -13 + 9 - rise * 9);
+            }
+            if (wait > 25) { p->shell_pick = p->shell_in; p->step = 3; p->aux = t; }
+        }
+        else if (p->step == 3) {                        // lift the box you picked
+            float u = t - p->aux; int pk = p->shell_pick, in = p->shell_in; bool right = pk == in;
+            float lift = clampf(u / .2f, 0, 1);
+            bys[pk] = -40 * lift; if (u > .3f) show[pk] = false;
+            if (!right) {                               // a sock, and he was somewhere else
+                front(p, thing_art(LOOT_SOCK), (cx - p->x) / S + SL[p->shell_slot[pk]], 0);
+                if (u > .7f) { float l2 = clampf((u - .7f) / .2f, 0, 1); bys[in] = -40 * l2; if (u > 1) show[in] = false; }
+            }
+            float pop = right ? u - .15f : u - .85f;
+            if (pop > 0) {
+                p->x = cx + SL[p->shell_slot[in]] * S; p->clip = pop < .3f; p->sink = 36 * (1 - clampf(pop / .25f, 0, 1));
+                hop(q, clampf(pop / .45f, 0, 1));
+                q->eyes = EYE_HAPPY; q->mouth = right ? MOUTH_SMILE : MOUTH_O;
+                if (right) { hands(q, 9, -28, -9, -28); if (p->side == 0) { p->side = 1; p->sfx(SFX_TADA); for (int i = 0; i < 5; i++) emit(p, ART_STAR, rnd(p, -15, 17), rnd(p, -52, -38), rnd(p, -30, 30), rnd(p, -50, -10), 60, .7f); } }
+                else { q->head.x = sinf(c * 16) * 1.5f; hands(q, 7, -12, -6, -12); q->hands_front = true; if (p->side == 0) { p->side = 1; p->sfx(SFX_COO); } }
+            } else { p->clip = true; p->sink = 36; }
+            if (u > 2.2f) { if (right) p->shell_round++; p->step = 4; p->aux = t; bubble(p, ART_SYM_WHAT, 4); }
+        }
+        else if (p->step == 4) {                        // again?
+            float u = t - p->aux;
+            q->lookx = 1; q->eyes = fmodf(u, 2) < 1.8f ? EYE_OPEN : EYE_BLINK; hands(q, 7, -9, -6, -8);
+            for (int i = 0; i < 3; i++) show[i] = i != p->shell_pick && i != p->shell_in;
+            if (p->shell_pick != p->shell_in) front(p, thing_art(LOOT_SOCK), (cx - p->x) / S + SL[p->shell_slot[p->shell_pick]], 0);
+            if (u > 4.5f) { t = d = p->dur = p->t; break; }
+        }
+        if (p->step == 5) {                             // back to the middle for another go
+            p->step = 0; p->t = 0; p->aux = 0; p->side = 1; p->shell_in = 1;
+            for (int i = 0; i < 3; i++) p->shell_slot[i] = i;
+            return;
+        }
+        for (int i = 0; i < 3; i++) if (show[i]) front(p, ART_CRATE, (cx - p->x) / S + bxs[i], bys[i]);
+        if (p->step == 1 && p->shell_a >= 0) {          // the one hopping over goes on top
+            Prop top = p->front[p->shell_a]; for (int i = p->shell_a; i < p->nfront - 1; i++) p->front[i] = p->front[i + 1]; p->front[p->nfront - 1] = top;
+        }
+        if (t < d) return;
+        break;
+    }
     default: break;
     }
 
     bool idle = p->act == A_IDLE || p->act == A_SIT || p->act == A_SLEEP || p->act == A_LAPTOP || p->act == A_CAMP;
     if (t < d && !(idle && t > .4f && snack_ledge(p, w))) return;
     if (p->act == A_DANCE && cursor_near(p, w, 220)) { pet_start(p, A_BOW); return; }
-    if (p->act == A_HOLE_OUT || p->act == A_BOOP || p->act == A_EAT || p->act == A_PAWS || p->act == A_BOW || p->act == A_TAIL) { pet_start(p, A_IDLE); p->dur = rnd(p, .8f, 2); }
+    if (p->act == A_HOLE_OUT || p->act == A_BOOP || p->act == A_EAT || p->act == A_PAWS || p->act == A_BOW || p->act == A_TAIL || p->act == A_YARN || p->act == A_SHELL) { pet_start(p, A_IDLE); p->dur = rnd(p, .8f, 2); }
     else acts_choose(p, w);
 }
 
+
+// You clicked while the boxes are out: which one did you mean?
+void acts_shell_click(Pet *p, const World *w) {
+    static const float SL[3] = { -30, 0, 30 };
+    if (p->step == 2) {
+        float x = (w->cx - p->shell_cx) / p->S; int best = 0;
+        for (int i = 1; i < 3; i++) if (fabsf(x - SL[p->shell_slot[i]]) < fabsf(x - SL[p->shell_slot[best]])) best = i;
+        p->shell_pick = best; p->step = 3; p->aux = p->t; p->side = 0; p->sfx(SFX_CLICK);
+    } else if (p->step == 4) { p->bubble_t = 0; p->step = 5; }
+}

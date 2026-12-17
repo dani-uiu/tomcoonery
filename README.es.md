@@ -34,10 +34,15 @@ Si prefieres no tener nieve en la pantalla, apaga **Temporadas** en la madriguer
 | **Clic** | Boop. |
 | **Arrastrar** | Lo levantas del pescuezo. Suéltalo a medio columpio para lanzarlo. |
 | **Sobar** | Pasa el cursor de un lado a otro encima de él para acariciarlo. |
-| **Clic derecho** | Su menú: visitar la madriguera, aventarle un antojito, mandarlo a casa, sonido. |
+| **Clic derecho** | Su menú: visitar la madriguera, aventarle un antojito, jugar con él, mandarlo a casa, sonido. |
 | **Ícono de la bandeja** (barra de menús en Mac) | Abre la madriguera. |
 
 Sobre los antojitos: las fresas y las donas no dan problema. Los mapaches lavan su comida antes de comérsela. El algodón de azúcar es casi puro aire con azúcar. Ya aprenderá.
+
+Dos juegos, en **Jugar con él**:
+
+- **Estambre con hilo:** un estambre cuelga de tu cursor y él va tras él. Si lo dejas bajito, salta para atraparlo. Elígelo otra vez para guardar el estambre.
+- **¿En qué caja está?:** se esconde en una de tres cajas y se revuelven. Haz clic en la que creas. Si tardas mucho, su cola te da una pista. Al terminar, haz clic en él para jugar otra vez, un poco más rápido cada vez que ganas.
 
 ## La madriguera
 

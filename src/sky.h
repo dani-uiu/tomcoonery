@@ -16,3 +16,8 @@ void sky_draw(Canvas *c, float x0, float y0, int S);
 void sky_snowman(intptr_t on, float x, float y, bool flip);   // bottom centre; stands there until the snow melts
 void sky_ice(intptr_t on, float x0, float x1, float y, float secs);
 void sky_throw(float x0, float y0, float x1, float y1);
+
+// a ball of yarn hanging on a thread from the cursor, for him to swat at; screen pixels
+void sky_toy(bool on, int accent);      // on: it drops from the cursor; off: it goes away
+bool sky_toy_at(float *x, float *y, float *vx, float *vy);
+void sky_toy_hit(float vx, float vy);   // a swat

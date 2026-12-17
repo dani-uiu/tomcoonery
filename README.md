@@ -34,12 +34,17 @@ If you'd rather not have snow on your screen, turn off **Seasons** in the burrow
 | **Click** | Boop. |
 | **Drag** | Pick him up by the scruff. Let go mid-swing to throw him. |
 | **Rub** | Move the cursor back and forth over him to pet him. |
-| **Right-click** | His menu: visit the burrow, toss him a snack, send him home, sound. |
+| **Right-click** | His menu: visit the burrow, toss him a snack, play with him, send him home, sound. |
 | **Tray icon** (menu bar on a Mac) | Opens the burrow. |
 
 <img src="docs/menu.png" alt="The right-click menu: a paper card with the raccoon peeking over the top" align="right" width="200">
 
 About snacks: strawberries and donuts go down fine. Raccoons wash their food before eating it. Cotton candy is mostly sugar and air. He learns, eventually.
+
+Two games, under **Play with him**:
+
+- **Yarn on a string:** a ball of yarn hangs from your cursor and he goes after it. Hold it low and he jumps for it. Choose it again to put the yarn away.
+- **Which box?:** he hides in one of three boxes and they get shuffled. Click the one you think he's in. If you take too long, his tail gives you a hint. Click him afterwards for another round, a little faster each time you win.
 
 <br clear="right">
 

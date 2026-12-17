@@ -265,7 +265,8 @@ static void show_snack(void) {
 
 static void open_menu(void) {
     NSPoint pt = mac_cursor();
-    MenuInfo mi = { pet.at_home, !pet.hidden && !pet.snack, save.volume != 0, pet.look };
+    bool play = !pet.hidden && !pet.at_home && pet.on != OFF && pet.act != A_HELD;
+    MenuInfo mi = { pet.at_home, !pet.hidden && !pet.snack, save.volume != 0, play, pet.toy, pet.look };
     menu_open((int)pt.x, (int)pt.y, &mi);
 }
 
@@ -325,9 +326,11 @@ void app_menu(int id, int x, int y) {
         pet_snack(&pet, kind[id - MENU_BERRY], sx, (float)y); sfx(SFX_PLOP);
         break;
     }
-    case MENU_HOME: if (pet.at_home) pet_come_back(&pet, &world); else pet_go_home(&pet); break;
+    case MENU_YARN: pet_toy(&pet, !pet.toy); break;
+    case MENU_SHELL: if (pet.toy) pet_toy(&pet, false); pet_shell(&pet, &world); break;
+    case MENU_HOME: if (pet.toy) pet_toy(&pet, false); if (pet.at_home) pet_come_back(&pet, &world); else pet_go_home(&pet); break;
     case MENU_SOUND: save.volume = save.volume ? 0 : 1; save_write(); if (save.volume) sfx(SFX_CLICK); break;
-    case MENU_QUIT: if (pet.hidden) running = false; else { pet_quit(&pet); quit_t = 3; } break;
+    case MENU_QUIT: if (pet.toy) pet_toy(&pet, false); if (pet.hidden) running = false; else { pet_quit(&pet); quit_t = 3; } break;
     }
 }
 void app_sound(int id) { sfx(id); }
@@ -416,7 +419,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
             if (twin_on) show(&twin, twin_layer);
             show_snack();
         } else { glide(&pet, pet_layer); if (twin_on) glide(&twin, twin_layer); }
-        if (t >= next_sky) { next_sky = t + 1 / 15.0; if (sky_awake()) sky_show(pet.S); else sky_hide(); }
+        if (t >= next_sky) { next_sky = t + (pet.toy ? 1 / 30.0 : 1 / 15.0); if (sky_awake()) sky_show(pet.S); else sky_hide(); }
         bool solid = pressed || layer_solid_at(pet_layer, cp);
         if (pet_layer->win.ignoresMouseEvents == solid) pet_layer->win.ignoresMouseEvents = !solid;
     }

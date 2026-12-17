@@ -1374,3 +1374,55 @@ const int furn_kind[FURNS] = {
     [F_CUSHION] = FK_FLOOR, [F_LIGHTS] = FK_CEILING,
 };
 const int slot_kind[SLOTS] = { FK_WALL, FK_WALL, FK_FLOOR, FK_FLOOR, FK_RUG, FK_CEILING };
+
+// ---------------- games ----------------
+// a little ball of yarn, rolling (four turns)
+const char ART_YARNBALL1[] = ".AAAA.\nAaAAAA\nAAaAAA\nAAAaAA\nAAAAaa\n.aaaa.";
+const char ART_YARNBALL2[] = ".AAAA.\nAAAaAA\nAAAaAA\nAAAaAA\nAAAaaa\n.aaaa.";
+const char ART_YARNBALL3[] = ".AAAA.\nAAAAaA\nAAAaAA\nAAaAAA\nAaAAaa\n.aaaa.";
+const char ART_YARNBALL4[] = ".AAAA.\nAAAAAA\naaaaaa\nAAAAAA\nAAAAaa\n.aaaa.";
+// yarn wound round and round him
+const char ART_TANGLE[] =
+    "....A......A.....A....\n"
+    "..AA.A...AA.A..AA.A...\n"
+    ".A....AAA....AA....A..\n"
+    "A....A...A..A..A....A.\n"
+    ".A..A.....AA....A..A..\n"
+    "..AA.A...A..A..A.AA...\n"
+    "......AAA....AA.......";
+// the boxes for the shell game, smaller than his hiding box
+const char ART_CRATE[] =
+    "..cccccccc....cccccccc..\n"
+    ".cCCCCCCCCc..cCCCCCCCCc.\n"
+    "tTTTTTTTTTCCCCTTTTTTTTTt\n"
+    "TTTTTTTTTTCCCCTTTTTTTTTt\n"
+    "TTTTTTTTTTCCcCTTTTTTTTTt\n"
+    "TTTTTTTTTTTTTTTTTTTTTTTt\n"
+    "TTTkkkkkTTTTTTTTkkkkkTTt\n"
+    "TTTTTTTTTTTTTTTTTTTTTTTt\n"
+    "TTTTTTTTTTTTTTTTTTTTTTTt\n"
+    "TTTTTTTTTTTTTTTTTTTTTTTt\n"
+    "TTTTTTTTTTTTTTTTTTTTTTTt\n"
+    "TTRTTTTTTTTTTTTTTTTkTkTt\n"
+    "tttttttttttttttttttttttt";
+// the tip of his tail, poking up out of his box
+const char ART_TAILTIP[] =
+    ".11.\n"
+    "1111\n"
+    "1111\n"
+    "3333\n"
+    "3333\n"
+    "1111\n"
+    "1111\n"
+    "3333\n"
+    "3333";
+// for the menu
+const char ART_CRATE_S[] =
+    ".cccc..cccc.\n"
+    "cCCCCccCCCCc\n"
+    "TTTTTCCTTTTt\n"
+    "TTTTTCCTTTTt\n"
+    "TTTTTTTTTTTt\n"
+    "TTkkTTTTkkTt\n"
+    "TTTTTTTTTTTt\n"
+    "tttttttttttt";
