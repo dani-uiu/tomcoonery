@@ -17,7 +17,7 @@ typedef struct { int kind; intptr_t on; float dx, dy, dx1, life, t; float x, y, 
 static const World *world;
 static int S = 2;
 static bool falling, season;
-static float depth, until, next_snow = 20, clock;
+static float depth, until, next_snow = 8, clock;
 static Flake flake[FLAKES]; static int nflake;
 static Thing thing[8]; static int nthing;
 static unsigned seed = 12345;
@@ -114,12 +114,12 @@ static void toy_tick(float dt) {                        // a weight on a string 
 
 void sky_tick(const World *w, bool on, int scale, float dt) {
     world = w; S = scale < 1 ? 1 : scale; season = on; clock += dt;
-    if (!season) { falling = false; next_snow = fminf(next_snow, 20); }
-    else if (falling) { if ((until -= dt) <= 0) { falling = false; next_snow = frand(10, 35) * 60; } }
-    else if ((next_snow -= dt) <= 0) { falling = true; until = frand(90, 200); }
+    if (!season) { falling = false; next_snow = fminf(next_snow, 8); }
+    else if (falling) { if ((until -= dt) <= 0) { falling = false; next_snow = frand(4, 12) * 60; } }
+    else if ((next_snow -= dt) <= 0) { falling = true; until = frand(120, 240); }
 
     // snow settles while it falls and melts slowly after; faster if you turned it off
-    if (falling) depth = fminf(depth + dt * .03f, 3.5f);
+    if (falling) depth = fminf(depth + dt * .05f, 3.5f);
     else depth = fmaxf(depth - dt * (season ? 1 / 150.f : 1 / 4.f), 0);
 
     int want = falling ? wanted() : 0;
@@ -194,6 +194,20 @@ void sky_draw(Canvas *c, float x0, float y0, int scale) {
             if (n > 0 && top == n) top = n + 1;              // one edge pixel above his own top
             for (int j = 0; j < n; j++) dot(a * S + .5f, l->y - (j + 1) * S + .5f, j == n - 1 ? SNOW : SNOW2);
             for (int j = n; j < top; j++) dot(a * S + .5f, l->y - (j + 1) * S + .5f, EDGE);
+        }
+    }
+    // and on the taskbar itself: a frosted lip along its top edge with a few icicles hanging (only where the layer reaches below the floor)
+    if (depth > 0) for (int i = 0; i < world->ledges; i++) {
+        const Ledge *l = &world->ledge[i];
+        if (l->id) continue;
+        int a0 = (int)ceilf(l->x0 / S), a1 = (int)floorf(l->x1 / S), grow = (int)(depth * 1.2f);
+        for (int a = a0; a < a1; a++) {
+            unsigned h = (unsigned)a * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+            int lip = 1 + (depth > 1.5f && sinf(a * .37f) + sinf(a * .11f) > .3f);
+            for (int j = 0; j < lip; j++) dot(a * S + .5f, l->y + j * S + .5f, j ? SNOW2 : SNOW);
+            int len = h % 29 == 0 ? 4 : h % 17 == 0 ? 3 : h % 9 == 0 ? 2 : 0;
+            if (len > grow) len = grow;
+            for (int j = 0; j < len; j++) dot(a * S + .5f, l->y + (lip + j) * S + .5f, j == len - 1 ? ICE2 : ICE);
         }
     }
     for (int i = 0; i < nthing; i++) {

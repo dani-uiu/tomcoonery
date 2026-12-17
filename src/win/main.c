@@ -74,6 +74,7 @@ static void layer_init(Layer *l, WNDPROC proc) {
 #define SKY_KEY 0x00FF00FFu
 typedef struct { HWND hwnd; Area m; int S, w, h; u32 *art, *was; bool shown; } SkyWin;
 static SkyWin sky_win[8]; static int sky_n;
+static float mon_under[8];                             // how far the taskbar reaches below each work area, so snow can sit on it
 
 static LRESULT CALLBACK sky_proc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if (m == WM_PAINT) {
@@ -112,12 +113,13 @@ static void sky_show(int S) {
             SetWindowLongPtrW(s->hwnd, GWLP_USERDATA, (LONG_PTR)s);
             sky_n = i + 1;
         }
-        int w = (int)ceilf((m.x1 - m.x0) / S), h = (int)ceilf((m.y1 - m.y0) / S);
-        if (memcmp(&m, &s->m, sizeof m) || S != s->S || !s->art) {
+        float under = fminf(mon_under[i], 8.f * S);
+        int w = (int)ceilf((m.x1 - m.x0) / S), h = (int)ceilf((m.y1 + under - m.y0) / S);
+        if (memcmp(&m, &s->m, sizeof m) || S != s->S || h != s->h || !s->art) {
             free(s->art); free(s->was);
             s->m = m; s->S = S; s->w = w; s->h = h;
             s->art = malloc((size_t)w * h * 4); s->was = calloc((size_t)w * h, 4);
-            SetWindowPos(s->hwnd, pet_layer.hwnd, (int)m.x0, (int)m.y0, (int)(m.x1 - m.x0), (int)(m.y1 - m.y0), SWP_NOACTIVATE);
+            SetWindowPos(s->hwnd, pet_layer.hwnd, (int)m.x0, (int)m.y0, (int)(m.x1 - m.x0), (int)(m.y1 + under - m.y0), SWP_NOACTIVATE);
             InvalidateRect(s->hwnd, 0, TRUE);
         }
         Canvas c = { w, h, s->art };
@@ -192,6 +194,7 @@ static BOOL CALLBACK on_monitor(HMONITOR mon, HDC dc, LPRECT rc, LPARAM lp) {
     MONITORINFO mi = { sizeof mi };
     if (GetMonitorInfoW(mon, &mi) && world.mons < 8) {
         RECT w = mi.rcWork;
+        mon_under[world.mons] = mi.rcMonitor.bottom > w.bottom ? (float)(mi.rcMonitor.bottom - w.bottom) : 0;
         world.mon[world.mons++] = (Area){ (float)w.left, (float)w.top, (float)w.right, (float)w.bottom };
     }
     return TRUE;
@@ -205,7 +208,7 @@ static void look_around(void) {
     }
     EnumWindows(on_window, 0);                          // front to back
     SYSTEMTIME st; GetLocalTime(&st); world.hour = st.wHour;
-    pet.winter = twin.winter = winter_on(st.wMonth, st.wDay);
+    pet.winter = twin.winter = winter_on(st.wMonth, st.wDay) || getenv("TOMCOONERY_WINTER");   // the variable is for trying it out in July
     pet.snow = twin.snow = pet.winter && save.seasons;
     den_snow(pet.snow);
 }

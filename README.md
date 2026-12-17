@@ -23,7 +23,7 @@ He steps out of the way when a game, a video or a slideshow goes full screen.
 
 ## Winter
 
-From December 21 to March 20 it snows on your desktop now and then. The snow piles up on the tops of your windows and melts after a while. He catches flakes, builds snowmen that stay put until the snow melts, skates, goes sledding down a window, drinks cocoa under a blanket, and throws the odd snowball at your cursor. He also finds winter hats and things he only finds in winter.
+From December 21 to March 20 it snows on your desktop now and then. The snow piles up on the tops of your windows and on the taskbar, and melts after a while. He catches flakes, builds snowmen that stay put until the snow melts, skates, goes sledding down a window, drinks cocoa under a blanket, and throws the odd snowball at your cursor. He also finds winter hats and things he only finds in winter.
 
 If you'd rather not have snow on your screen, turn off **Seasons** in the burrow. He keeps walking around as usual.
 
