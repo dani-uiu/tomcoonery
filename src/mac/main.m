@@ -409,6 +409,11 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
         if (S != pet.S && pet.on != OFF) pet.S = twin.S = S;
         sky_tick(&world, pet.snow, pet.S, dt);
         pet.snowing = twin.snowing = sky_snowing(); pet.snow_depth = twin.snow_depth = sky_depth();
+        if (getenv("TOMCOONERY_PLAY")) {                // starts the games by themselves, for trying them out
+            static double t0 = -1; static int stage = 0; if (t0 < 0) t0 = t;
+            if (stage == 0 && t - t0 > 8 && pet.on != OFF && !pet.hidden) { pet_shell(&pet, &world); stage = 1; }
+            if (stage == 1 && t - t0 > 48 && pet.on != OFF && !pet.hidden) { pet_toy(&pet, true); stage = 2; }
+        }
         pet_tick(&pet, &world, dt);
         save.cotton = pet.cotton; save.rare_seen = pet.rare_seen;
         if (twin_on) { pet_tick(&twin, &world, dt); if (twin.hidden) { twin_on = false; layer_hide(twin_layer); pet.other = 0; } }
