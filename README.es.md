@@ -51,7 +51,7 @@ Dos juegos, en **Jugar con él**:
 Su casa, y donde cambias las cosas. Haz clic en cualquier cosa para probársela.
 
 - **Clóset**: 19 sombreros y 8 cosas para el cuello. Empiezas con unos cuantos; el resto los encuentra él cuando sale a hurgar.
-- **Sala**: también trae muebles a casa. Haz clic en una pared, una esquina, el piso o el techo para cambiar lo que hay ahí.
+- **Sala**: también trae muebles a casa. Haz clic en una pared, una repisa, una esquina, el piso o el techo para cambiar lo que hay ahí.
 - **Escondite**: 28 cosas que puede encontrar en tu escritorio, y cuántas veces encontró cada una.
 - **Pelaje y estambre**: 8 pelajes y 8 colores para la bufanda, la pañoleta y compañía.
 - **Ajustes**: tamaño, sonido, cuánta travesura hace, si sale solo cuando prendes la computadora, temporadas, e inglés o español.

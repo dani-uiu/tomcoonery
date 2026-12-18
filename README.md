@@ -55,7 +55,7 @@ Two games, under **Play with him**:
 His home, and where you change things. Click anything to try it on him.
 
 - **Closet**: 19 hats and 8 things for his neck. You start with a few; the rest he finds while out rummaging.
-- **Living room**: he brings home furniture too. Click a wall, a corner, the floor or the ceiling to swap what is there.
+- **Living room**: he brings home furniture too. Click a wall, a shelf, a corner, the floor or the ceiling to swap what is there.
 - **Stash**: 28 things he can find on your desktop, and how many times he found each.
 - **Fur and yarn**: 8 coats and 8 colours for the scarf, bandana and friends.
 - **Settings**: size, sound, how much mischief he gets up to, whether he comes out by himself when you turn on your computer, seasons, and English or Spanish.
