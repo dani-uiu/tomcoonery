@@ -61,7 +61,9 @@ static const char *const en[W_COUNT] = {
     "Plant\nWatered when he remembers.", "Fireplace\nNobody asked where the smoke goes.", "Little pine\nFrom a lot that won't miss it.",
     "Window\nThe view is mostly dirt. He doesn't mind.", "Clock\nAlways says snack time.", "Record player\nOne record. He loves it.",
     "Big cushion\nFor naps between naps.", "String lights\nPlugged into nothing. Still on.",
-    [W_SLOT_N] = "Left wall", "Right wall", "Left corner", "Right corner", "Floor", "Ceiling",
+    "Pile of books\nHe uses them to reach things.", "Candle\nSmells like cookies. It is not a cookie.", "Photo\nHim, on a good day.",
+    "Radio\nOnly gets one station.", "Mug\nThere is always a little bit left.", "Trunk\nFull of things he will need someday.", "Map\nOf the neighborhood. The bins are marked.",
+    [W_SLOT_N] = "Left wall", "Right wall", "Left corner", "Right corner", "Floor", "Ceiling", "Left shelf", "Right shelf",
 };
 
 static const char *const es[W_COUNT] = {
@@ -113,7 +115,9 @@ static const char *const es[W_COUNT] = {
     "Planta\nLa riega cuando se acuerda.", "Chimenea\nNadie preguntó a dónde sale el humo.", "Pinito\nDe un lote que no lo va a extrañar.",
     "Ventana\nSe ve pura tierra. A él le gusta.", "Reloj\nSiempre marca la hora del antojito.", "Tocadiscos\nTiene un solo disco. Lo ama.",
     "Cojín grande\nPara siestas entre siestas.", "Foquitos\nNo están conectados a nada. Y prenden.",
-    [W_SLOT_N] = "Pared izquierda", "Pared derecha", "Esquina izquierda", "Esquina derecha", "Piso", "Techo",
+    "Pila de libros\nLas usa para alcanzar cosas.", "Vela\nHuele a galleta. No es galleta.", "Foto\nÉl, en un buen día.",
+    "Radio\nSolo agarra una estación.", "Taza\nSiempre le queda un poquito.", "Baúl\nLleno de cosas que algún día va a usar.", "Mapa\nDel barrio. Tiene marcados los botes de basura.",
+    [W_SLOT_N] = "Pared izquierda", "Pared derecha", "Esquina izquierda", "Esquina derecha", "Piso", "Techo", "Repisa izquierda", "Repisa derecha",
 };
 
 const char *tr(int id) {

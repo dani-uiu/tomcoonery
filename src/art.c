@@ -1364,16 +1364,95 @@ const char ART_SCOPE[] =
     ".....S......s.........\n"
     ".....S......s.........";
 
+// small things for the wall shelves, a trunk and a map
+const char ART_BOOKS[] =
+    "..........Rr..\n"
+    "..........RrG.\n"
+    "..........RrGg\n"
+    ".BBBBBBBBbRrGg\n"
+    ".WWWWWWWWbRrGg\n"
+    "YYYYYYYYYYyRrGg\n"
+    "WWWWWWWWWWyRrGg\n"
+    "VVVVVVVVVVVvRrGg";
+const char ART_CANDLE[] =
+    "..Y..\n"
+    ".YOY.\n"
+    ".YOY.\n"
+    "..k..\n"
+    ".WWw.\n"
+    ".WWw.\n"
+    ".WWw.\n"
+    ".WWw.\n"
+    "SSSSs";
+const char ART_FLAME[] =
+    "YY.\n"
+    "YOY\n"
+    "YOY";
+const char ART_PHOTO[] =
+    "TTTTTTTTTTT\n"
+    "TBBBBBBBBBt\n"
+    "TBsBBBBBsBt\n"
+    "TBssssssBBt\n"
+    "TBKKsKKsBBt\n"
+    "TBsWsWsBBBt\n"
+    "TGGssssGGGt\n"
+    "TGGGGGGGGGt\n"
+    "ttttttttttt";
+const char ART_RADIO[] =
+    "..........k...\n"
+    "...........k..\n"
+    "RRRRRRRRRRRRRr\n"
+    "RkkkkkkRWWWWRr\n"
+    "RkskskkRRRRRRr\n"
+    "RkkkkkkRYRsRRr\n"
+    "RkskskkRRRRRRr\n"
+    "rrrrrrrrrrrrrr";
+const char ART_MUG[] =
+    "BBBBBB..\n"
+    "BWBBBBBB\n"
+    "BWBBBB.B\n"
+    "BBBBBBBB\n"
+    "BBBBBB..\n"
+    ".bbbb...";
+const char ART_TRUNK[] =
+    "...TTTTTTTTTTTTTTTT...\n"
+    ".TTTTTTTTTTTTTTTTTTTT.\n"
+    "TTTtTTTTTTTTTTTTTTtTTt\n"
+    "SSSSSSSSSSSYYSSSSSSSSs\n"
+    "TTTtTTTTTTTYyTTTTTtTTt\n"
+    "TTTtTTTTTTTTTTTTTTtTTt\n"
+    "TTTtTTTTTTTTTTTTTTtTTt\n"
+    "TTTtTTTTTTTTTTTTTTtTTt\n"
+    "SSSSSSSSSSSSSSSSSSSSSs\n"
+    "tttttttttttttttttttttt";
+const char ART_MAP[] =
+    "tttttttttttttttttttttt\n"
+    "tWWWWWWWWWWWWWWWWWWWWt\n"
+    "tWGGGWWWWWWWBBBBWWWWWt\n"
+    "tWGGGGWWKWWBBBBBBWWWWt\n"
+    "tWWGGWWWWKWWBBBBWWWWWt\n"
+    "tWWWWWWWWWWKWWWWWWGGWt\n"
+    "tWWWWWWKWWWWWKWWWGGGWt\n"
+    "tWWGGWWWWWWWWWWKWWGWWt\n"
+    "tWGGGGWWWWWWWWWWKWWWWt\n"
+    "tWWGGWWWWWWWWWWWWRWRWt\n"
+    "tWWWWWWWWWWWWWWWWWRWWt\n"
+    "tWWWWWWWWWWWWWWWWRWRWt\n"
+    "tWWWWWWWWWWWWWWWWWWWWt\n"
+    "tttttttttttttttttttttt";
+
 const char *const furn_art[FURNS] = {
     [F_RUG] = ART_RUG, [F_CHAIR] = ART_CHAIR, [F_SHELF] = ART_SHELF, [F_PLANT] = ART_PLANT, [F_HEARTH] = ART_HEARTH, [F_PINE] = ART_PINE,
     [F_WINDOW] = ART_WINDOW, [F_CLOCK] = ART_CLOCK, [F_RECORDS] = ART_RECORDS, [F_CUSHION] = ART_CUSHION, [F_LIGHTS] = ART_LIGHTS,
+    [F_BOOKS] = ART_BOOKS, [F_CANDLE] = ART_CANDLE, [F_PHOTO] = ART_PHOTO, [F_RADIO] = ART_RADIO, [F_MUG] = ART_MUG, [F_TRUNK] = ART_TRUNK, [F_MAP] = ART_MAP,
 };
 const int furn_kind[FURNS] = {
     [F_LAMP] = FK_FLOOR, [F_PICTURE] = FK_WALL, [F_OLDRUG] = FK_RUG, [F_RUG] = FK_RUG, [F_CHAIR] = FK_FLOOR, [F_SHELF] = FK_FLOOR,
     [F_PLANT] = FK_FLOOR, [F_HEARTH] = FK_FLOOR, [F_PINE] = FK_FLOOR, [F_WINDOW] = FK_WALL, [F_CLOCK] = FK_WALL, [F_RECORDS] = FK_FLOOR,
     [F_CUSHION] = FK_FLOOR, [F_LIGHTS] = FK_CEILING,
+    [F_BOOKS] = FK_SHELF, [F_CANDLE] = FK_SHELF, [F_PHOTO] = FK_SHELF, [F_RADIO] = FK_SHELF, [F_MUG] = FK_SHELF, [F_TRUNK] = FK_FLOOR, [F_MAP] = FK_WALL,
 };
-const int slot_kind[SLOTS] = { FK_WALL, FK_WALL, FK_FLOOR, FK_FLOOR, FK_RUG, FK_CEILING };
+const int slot_kind[SLOTS] = { FK_WALL, FK_WALL, FK_FLOOR, FK_FLOOR, FK_RUG, FK_CEILING, FK_SHELF, FK_SHELF };
 
 // ---------------- games ----------------
 // a little ball of yarn, rolling (four turns)

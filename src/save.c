@@ -7,7 +7,7 @@
 
 Save save;
 static const uint32_t starter_furniture = 1u << F_LAMP | 1u << F_PICTURE | 1u << F_OLDRUG;
-static const int8_t starter_decor[SLOTS] = { -1, F_PICTURE, F_LAMP, -1, F_OLDRUG, -1 };
+static const int8_t starter_decor[SLOTS] = { -1, F_PICTURE, F_LAMP, -1, F_OLDRUG, -1, -1, -1 };
 static const uint32_t starter_hats = 1u << HAT_BEANIE | 1u << HAT_STRAW | 1u << HAT_PARTY | 1u << HAT_FLOWER | 1u << HAT_BOAT;
 
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }

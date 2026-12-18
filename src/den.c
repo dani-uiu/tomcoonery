@@ -19,6 +19,7 @@ static const struct { int x, y; Box r; } slot_at[SLOTS] = {
     [SLOT_WALL_L] = { 176, 106, { 162, 84, 190, 108 } }, [SLOT_WALL_R] = { 231, 94, { 217, 72, 245, 96 } },
     [SLOT_FLOOR_L] = { 167, 188, { 154, 160, 181, 189 } }, [SLOT_FLOOR_R] = { 237, 188, { 223, 160, 251, 189 } },
     [SLOT_RUG] = { 202, 192, { 184, 186, 220, 194 } }, [SLOT_CEILING] = { 175, 66, { 158, 56, 246, 68 } },
+    [SLOT_SHELF_L] = { 173, 140, { 158, 124, 188, 141 } }, [SLOT_SHELF_R] = { 229, 134, { 214, 118, 244, 135 } },
 };
 
 static bool open;
@@ -129,9 +130,14 @@ static void build_back(void) {
     paint_room(c, shelf, 0xFFDCC09Bu, 4); paint_room(c, shop, 0xFFD3B79Bu, 4);
     // closet shelves and the neckwear rail
     for (int i = 0; i < 4; i++) plank(c, closet.x0 + 6, closet.x1 - 6, 70 + i * 24);
-    rect(c, closet.x0 + 8, 163, closet.x1 - closet.x0 - 16, 2, WOOD2);
+    rect(c, closet.x0 + 8, 151, closet.x1 - closet.x0 - 16, 2, WOOD2); rect(c, closet.x0 + 8, 174, closet.x1 - closet.x0 - 16, 2, WOOD2);
     // stash shelves
     for (int i = 0; i < 5; i++) plank(c, stash.x0 + 5, stash.x1 - 5, 70 + i * 24);
+    // living room: a baseboard and two little shelves, so the walls are never bare
+    for (int y = 152; y < living.y1 - 9; y++) for (int x = living.x0; x < living.x1; x++)        // wooden panels on the lower wall
+        if (room_at(living, x - 2, y) && room_at(living, x, y) && (x < 196 || x > 207)) put(c, x, y, y < 154 ? (y == 152 ? shade(WOOD, .15f) : WOOD) : (x - living.x0) % 9 == 0 ? shade(wall[1], -.16f) : shade(wall[1], (y & 1) ? -.07f : -.05f));
+    for (int y = living.y1 - 9; y < living.y1 - 6; y++) for (int x = living.x0; x < living.x1; x++) if (room_at(living, x, y) && (x < 196 || x > 207)) put(c, x, y, y == living.y1 - 9 ? shade(WOOD, .1f) : WOOD2);
+    plank(c, 160, 187, 140); plank(c, 215, 243, 134);
     // living room: whatever he has put up
     for (int i = 0; i < SLOTS; i++) if (save.decor[i] >= 0) furniture(c, save.decor[i], slot_at[i].x, slot_at[i].y);
     // grass on top, with a few tall blades
@@ -296,8 +302,8 @@ static void compose(void) {
         item(c, d_hat, i, x, y, K_HAT, i, 22, 24, !have ? 1 : worn ? 2 : 0);
     }
     for (int i = 1; i < NECKS; i++) {
-        int x = closet.x0 + 15 + (i - 1) * 14;
-        item(c, d_neck, i, x, 174, K_NECK, i, 14, 20, save.look.neck == i ? 2 : 0);
+        int col = (i - 1) % 5, row = (i - 1) / 5, x = closet.x0 + 19 + col * 22;        // two rails, five on each
+        item(c, d_neck, i, x, 162 + row * 23, K_NECK, i, 20, 20, save.look.neck == i ? 2 : 0);
     }
     // stash
     for (int i = 0; i < LOOT; i++) {
@@ -332,6 +338,7 @@ static void compose(void) {
     for (int i = 0; i < SLOTS; i++) {
         Box r = slot_at[i].r;
         add_spot(r.x0, r.y0, r.x1, r.y1, K_SLOT, i);
+        if (save.decor[i] == F_CANDLE && (int)(clock * 5 + sinf(clock * 3)) % 3 == 0) stamp(c, ART_FLAME, slot_at[i].x, slot_at[i].y - 6);
         if (save.decor[i] == F_HEARTH) { const char *fire = (int)(clock * 6) & 1 ? ART_FIRE1 : ART_FIRE2; stamp(c, fire, slot_at[i].x - 1, slot_at[i].y - 2); }
         if (hot >= 0 && spot[hot].kind == K_SLOT && spot[hot].idx == i)                 // a dotted frame around what you would change
             for (int x = r.x0; x < r.x1; x++) for (int y = r.y0; y < r.y1; y++)
