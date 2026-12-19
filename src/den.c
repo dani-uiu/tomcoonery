@@ -174,25 +174,24 @@ static void d_yarn(Canvas *t, intptr_t a, int x, int y) {
     line(t, x + 4, y - 2, x + 7, y, c);
     if (a == save.look.accent) { line(t, x - 6, y - 12, x + 2, y - 4, 0xFFB1B7BAu); line(t, x + 6, y - 12, x - 1, y - 4, 0xFFB1B7BAu); }
 }
-static void d_doll(Canvas *t, intptr_t a, int x, int y) {
-    float s = 3 + a * 1.4f;
-    ellipse(t, x, y - s, s * .8f, s, fur_colour(save.look.fur, 2));
-    ellipse(t, x, y - s * 1.15f, s * .62f, s * .32f, fur_colour(save.look.fur, 5));
-    if (a) { put(t, x - (int)(s * .3f), y - (int)(s * 1.15f), CREAM); put(t, x + (int)(s * .3f), y - (int)(s * 1.15f), CREAM); }
-    ellipse(t, x, y - s * .45f, s * .45f, s * .4f, fur_colour(save.look.fur, 4));
-}
+static void d_doll(Canvas *t, intptr_t a, int x, int y) { sprite_mid(t, size_heads[a], x, y, &pal, false); }
 static void d_sprite(Canvas *t, intptr_t a, int x, int y) { sprite_mid(t, (const char *)(intptr_t)a, x, y, &pal, false); }
-static void d_chili(Canvas *t, intptr_t a, int x, int y) {
-    u32 c = a <= save.mischief ? 0xFFD9604Fu : 0xFFC9B8A6u;
-    ellipse(t, x, y - 5, 2.5f, 5, c); ellipse(t, x + 1, y - 2, 1.6f, 2, c); rect(t, x - 1, y - 11, 3, 2, a <= save.mischief ? GRASS2 : 0xFFA89A8Cu);
-    put(t, x - 1, y - 7, shade(c, .4f));
+static void d_chili(Canvas *t, intptr_t a, int x, int y) {        // the ones above how naughty he is are left pale
+    Pal p = pal;
+    if (a > save.mischief) { p.c['R'] = 0xFFC9B8A6u; p.c['r'] = 0xFFB3A291u; p.c['W'] = 0xFFDCCFC0u; p.c['G'] = 0xFFA89A8Cu; p.c['g'] = 0xFF948779u; }
+    sprite_mid(t, chilis[a], x, y, &p, false);
 }
-static void d_lang(Canvas *t, intptr_t a, int x, int y) {      // a speech bubble that says which
+static void d_pc(Canvas *t, intptr_t a, int x, int y) {          // an old computer; the screen goes dark if he waits to be opened
+    (void)a; Pal p = pal;
+    if (!autostart) p.c['G'] = p.c['K'];
+    sprite_mid(t, ART_OLD_PC, x, y, &p, false);
+}
+static void d_lang(Canvas *t, intptr_t a, int x, int y) {      // a speech bubble that says which, as tall as the rest
     (void)a;
-    const char *s = lang ? "ES" : "EN"; int w = text_w(s) + 8;
-    rect(t, x - w / 2, y - 16, w, 11, CREAM); rect(t, x - w / 2 + 1, y - 17, w - 2, 13, CREAM);
-    rect(t, x - 3, y - 4, 3, 2, CREAM); put(t, x - 3, y - 2, CREAM);
-    text(t, s, x - w / 2 + 4, y - 15, 0xFF4C729Au);
+    const char *s = lang ? "ES" : "EN"; int w = text_w(s) + 6, x0 = x - w / 2;
+    rect(t, x0, y - 12, w, 7, CREAM); rect(t, x0 + 1, y - 13, w - 2, 9, CREAM);
+    rect(t, x - 3, y - 4, 3, 1, CREAM); rect(t, x - 3, y - 3, 2, 1, CREAM); put(t, x - 3, y - 2, CREAM);
+    text(t, s, x0 + 3, y - 12, 0xFF4C729Au);
 }
 
 static void add_spot(int x0, int y0, int x1, int y1, int kind, int idx) { if (nspot < 96) spot[nspot++] = (Spot){ { x0, y0, x1, y1 }, kind, idx }; }
@@ -318,17 +317,19 @@ static void compose(void) {
     // workshop: six little machines, each with its name and its state underneath
     u32 ink = 0xFF5C3F33u, dim = 0xFF8A6A55u;
     static const int col[6] = { 47, 109, 171, 233, 295, 357 };
-    for (int i = 0; i < 4; i++) item(c, d_doll, i, col[0] - 17 + i * 9 + i * i, 262, K_SIZE, i, 9 + i * 2, 12 + i * 3, 0);
+    static const int head_x[4] = { -21, -10, 3, 18 };                                  // little to big, the bigger ones pale past the size he is
+    for (int i = 0; i < 4; i++) item(c, d_doll, i, col[0] + head_x[i], 262, K_SIZE, i, 9 + i * 2, 13, i > save.size);
     item(c, d_sprite, (intptr_t)ART_BOOMBOX, col[1], 261, K_SOUND, 0, 20, 12, 0);
     if (save.volume) for (int i = 0; i < save.volume; i++) sprite(c, ART_NOTE2, col[1] + 12 + i * 6, 248 - (int)(sinf(clock * 4 + i) * 2), &pal, false);
     else sprite(c, ART_Z, col[1] + 12, 249, &pal, false);
-    for (int i = 0; i < 3; i++) item(c, d_chili, i, col[2] - 8 + i * 8, 262, K_MISCHIEF, i, 8, 14, 0);
-    item(c, d_sprite, (intptr_t)loot_art[LOOT_ALARM], col[3], 262, K_STARTUP, 0, 14, 14, 0);
-    if (!autostart) sprite(c, ART_Z, col[3] + 9, 249, &pal, false);
-    item(c, d_sprite, (intptr_t)loot_art[LOOT_GLOBE], col[4], 262, K_SEASONS, 0, 14, 16, 0);
-    if (!save.seasons) sprite(c, ART_Z, col[4] + 9, 249, &pal, false);
+    static const int chili_x[3] = { -9, 0, 10 };
+    for (int i = 0; i < 3; i++) item(c, d_chili, i, col[2] + chili_x[i], 262, K_MISCHIEF, i, 9, 14, 0);
+    item(c, d_pc, 0, col[3], 262, K_STARTUP, 0, 14, 14, 0);
+    if (!autostart) sprite(c, ART_Z, col[3] + 10, 246, &pal, false);
+    item(c, d_sprite, (intptr_t)ART_GLOBE_BIG, col[4], 262, K_SEASONS, 0, 14, 14, 0);
+    if (!save.seasons) sprite(c, ART_Z, col[4] + 10, 246, &pal, false);
     else if (snowy) for (int i = 0; i < 3; i++) put(c, col[4] - 3 + i * 3, 251 + (int)(fmodf(clock * 6 + i * 2.3f, 7)), CREAM);
-    item(c, d_lang, 0, col[5], 262, K_LANG, 0, 22, 18, 0);
+    item(c, d_lang, 0, col[5], 262, K_LANG, 0, 18, 14, 0);
     const char *names[6] = { tr(W_SIZE), tr(W_SOUND), tr(W_MISCHIEF), tr(W_STARTUP), tr(W_SEASONS), tr(W_LANGUAGE) };
     const char *vals[6] = { tr(W_SIZE_N + save.size), tr(W_SOUND_N + save.volume), tr(W_MISCHIEF_N + save.mischief), tr(W_STARTUP_N + !autostart),
                             tr(save.seasons ? W_ON : W_OFF), tr(W_LANG_NAME) };

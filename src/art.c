@@ -1505,3 +1505,95 @@ const char ART_CRATE_S[] =
     "TTkkTTTTkkTt\n"
     "TTTTTTTTTTTt\n"
     "tttttttttttt";
+
+// settings row in the burrow
+const char *const size_heads[4] = {
+    "22...22\n"
+    "2222222\n"
+    "5W515W5\n"
+    "4544454\n"
+    ".44644.",
+    ".2.....2.\n"
+    "212...212\n"
+    "222212222\n"
+    "55W515W55\n"
+    "455444554\n"
+    ".4446444.\n"
+    "..44444..",
+    ".22.....22.\n"
+    "2112...2112\n"
+    "22222122222\n"
+    "24442124442\n"
+    "55W52125W55\n"
+    "45554445554\n"
+    ".444464444.\n"
+    "...44444...",
+    ".222.....222.\n"
+    "21112...21112\n"
+    "2222222222222\n"
+    "2444421244442\n"
+    "5555521255555\n"
+    "555W52125W555\n"
+    "4555544455554\n"
+    ".44444444444.\n"
+    "..444464444..\n"
+    "....44444....",
+};
+const char *const chilis[3] = {
+    "..g..\n"
+    ".gGg.\n"
+    ".RRRr\n"
+    "RWRRr\n"
+    "RRRRr\n"
+    ".RRr.\n"
+    ".Rr..\n"
+    "Rr...",
+    "...g..\n"
+    "..g...\n"
+    ".gGGg.\n"
+    ".RRRRr\n"
+    "RWRRRr\n"
+    "RWRRRr\n"
+    ".RRRr.\n"
+    ".RRr..\n"
+    "..Rr..\n"
+    ".Rr...",
+    "....g..\n"
+    "...g...\n"
+    "..gGGg.\n"
+    ".RRRRRr\n"
+    "RWRRRRr\n"
+    "RWRRRRr\n"
+    "RRRRRRr\n"
+    ".RRRRr.\n"
+    ".RRRr..\n"
+    "..RRr..\n"
+    "..Rr...\n"
+    ".Rr....",
+};
+const char ART_OLD_PC[] =
+    ".CCCCCCCCCC.\n"
+    "CCCCCCCCCCCc\n"
+    "CCKKKKKKKKCc\n"
+    "CCKGKKKKKKCc\n"
+    "CCKKGKKKKKCc\n"
+    "CCKGKGGKKKCc\n"
+    "CCCCCCCCCCCc\n"
+    "CCCCCCCCcGCc\n"
+    ".cccccccccc.\n"
+    "...cccccc...\n"
+    ".CCCCCCCCCC.\n"
+    ".cccccccccc.";
+const char ART_GLOBE_BIG[] =
+    "....HHHH....\n"
+    "..HHWHhhHH..\n"
+    ".HWWhhhhhhH.\n"
+    ".HWhhhGhhhH.\n"
+    "HWhhhGGGhhhH\n"
+    "HhhhGGGGGhhH\n"
+    "HhWhGGGGGWhH\n"
+    ".HhhhhthhhH.\n"
+    "..HWWWtWWH..\n"
+    ".tTTTTTTTTt.\n"
+    ".tTTTTTTTTt.\n"
+    ".tttttttttt.";
