@@ -78,6 +78,7 @@ void pet_enter(Pet *p, const World *w) {
 
 void pet_press(Pet *p, const World *w) {
     if (p->act == A_SHELL) { acts_shell_click(p, w); return; }
+    if (p->act == A_HOLES) { acts_holes_click(p, w); return; }
     if (p->hidden || p->act == A_HOLE_IN || p->act == A_HOLE_OUT || p->act == A_UFO) return;
     p->clicks++; p->click_t = 2.2f;
     if (p->act == A_BALLOON) { p->sfx(SFX_POP); for (int i = 0; i < 5; i++) emit(p, ART_CRUMB, 6, -50, rnd(p, -40, 40), rnd(p, -50, 10), 200, .5f); fall(p, p->vx, 0); return; }
@@ -90,7 +91,7 @@ void pet_press(Pet *p, const World *w) {
     bubble(p, asleep ? ART_SYM_BANG : p->clicks == 2 ? ART_SYM_WHAT : 0, .8f);
 }
 void pet_grab(Pet *p, const World *w) {
-    if (p->hidden || p->act == A_HOLE_IN || p->act == A_UFO) return;
+    if (p->hidden || p->act == A_HOLE_IN || p->act == A_UFO || p->act == A_HOLES) return;
     pet_start(p, A_HELD); p->on = OFF; p->shake = 0; p->spin = 0; p->swing = 0; p->held_t = 0; p->goalx = 0;
     p->lcx = w->cx; p->lcy = w->cy; p->bubble_t = 0; p->clicks = 0;
 }
@@ -112,6 +113,11 @@ void pet_shell(Pet *p, const World *w) {
     (void)w;
     if (p->hidden || p->on == OFF || p->act == A_HELD) return;
     p->shell_round = 0; pet_start(p, A_SHELL);
+}
+void pet_holes(Pet *p, const World *w) {
+    (void)w;
+    if (p->hidden || p->on == OFF || p->act == A_HELD) return;
+    pet_start(p, A_HOLES);
 }
 void pet_snack(Pet *p, int kind, float x, float y) {
     p->snack = kind; p->snackx = x; p->snacky = y; p->snackvy = 0; p->snack_rest = false; p->snack_seen = false;
@@ -360,6 +366,8 @@ void pet_draw(const Pet *p, Canvas *c) {
     }
     if (p->clip) rect(c, 0, OY, CW, CH - OY, 0);
     for (int i = 0; i < p->nfront; i++) draw_prop(c, &p->front[i], &pal);
+    if (p->act == A_HOLES)                              // the dirt lip in front of each hole that is open
+        for (int h = 0; h < 4; h++) if (holes_hole_w(p, h) > 9) sprite_mid(c, ART_HOLE_LIP, OX + (int)roundf((p->holes_cx - p->x) / p->S + HOLES_X[h]), OY + 1, &pal, false);
     if (p->dir < 0) flip_x(c);                          // CW is even, so OX lands on OX - 1: close enough to centre
 
     for (int i = 0; i < 24; i++) if (p->bit[i].life > 0) {
@@ -378,7 +386,20 @@ void pet_draw(const Pet *p, Canvas *c) {
         sprite_size(p->bubble, &w, &h);
         sprite(c, p->bubble, bx + 7 - (w - 1) / 2, by + 6 - h / 2, &pal, false);
     }
+    float hx0 = p->act == A_HOLES ? (p->holes_cx - p->x) / p->S : 0;     // the middle of the holes, from his feet
+    if (p->act == A_HOLES && p->step >= 1 && p->step <= 4)         // the score, over the holes
+        for (int i = 0; i < 5; i++) sprite_mid(c, i < p->holes_stars ? ART_STAR : ART_STAR_OFF, OX + (int)roundf(hx0) + (i - 2) * 10, OY - 46, &pal, false);
     outline(c, INK);
+    if (p->act == A_HOLES) {                            // four holes, behind whatever sticks out of them
+        for (int h = 0; h < 4; h++) {
+            float hw = holes_hole_w(p, h); int cx = OX + (int)roundf(hx0 + HOLES_X[h]);
+            if (hw > 1) for (int x = -(int)hw; x <= (int)hw; x++) for (int y = -4; y < 1; y++) {
+                float ex = x / hw, ey = (y + 1.5f) / 2.6f;
+                if (ex * ex + ey * ey <= 1 && !get(c, cx + x, OY + y)) put(c, cx + x, OY + y, 0xFF1D1B26);
+            }
+        }
+        rect(c, 0, OY + 1, CW, CH - OY - 1, 0);
+    }
     if (p->hole && p->holew > 1) {                      // the hole sits behind whatever sticks out of it
         for (int x = -(int)p->holew; x <= (int)p->holew; x++) for (int y = -4; y < 1; y++) {
             float ex = x / p->holew, ey = (y + 1.5f) / 2.6f;

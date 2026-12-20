@@ -23,7 +23,7 @@ typedef struct { int id; Box r; } Spot;
 
 static Canvas cv; static int W, H, ox, oy;
 static MenuInfo info; static Pal pal;
-static Spot spot[10]; static int nspot, hot = -1;
+static Spot spot[12]; static int nspot, hot = -1;
 static float age, knob, blink_t = 3;
 static bool key_nav;
 static u32 pup_px[CW * CH]; static Canvas pup = { CW, CH, pup_px };
@@ -96,8 +96,10 @@ static int width_needed(void) {
     }
     int snack = PAD + ICON + 4 + text_w(tr(W_COTTON)) + PAD + 2;
     if (snack > w) w = snack;
-    int play = PAD + ICON + 4 + text_w(tr(W_PLAY_SHELL)) + PAD + 2;
-    if (play > w) w = play;
+    for (int i = W_PLAY_YARN; i <= W_PLAY_HOLES; i++) {
+        int play = PAD + ICON + 4 + text_w(tr(i)) + PAD + 2;
+        if (play > w) w = play;
+    }
     return w < 104 ? 104 : w > MAXW - 4 ? MAXW - 4 : w;
 }
 
@@ -105,7 +107,7 @@ static void row_hilite(int y, int h) {
     rect(&cv, 3, y, W - 6, h, HILITE);
     put(&cv, 3, y, PAPER); put(&cv, W - 4, y, PAPER); put(&cv, 3, y + h - 1, PAPER); put(&cv, W - 4, y + h - 1, PAPER);
 }
-static void add(int id, int x0, int y0, int x1, int y1) { if (nspot < 10) spot[nspot++] = (Spot){ id, { x0, y0, x1, y1 } }; }
+static void add(int id, int x0, int y0, int x1, int y1) { if (nspot < 12) spot[nspot++] = (Spot){ id, { x0, y0, x1, y1 } }; }
 static bool is_hot(int id) { return hot >= 0 && spot[hot].id == id; }
 
 static void compose(void) {
@@ -178,20 +180,21 @@ static void compose(void) {
     y += CLOTH + 1;
 
     // games, on a little wooden board
-    int hot_toy = hot >= 0 && (spot[hot].id == MENU_YARN || spot[hot].id == MENU_SHELL) ? spot[hot].id : 0;
-    text(&cv, hot_toy ? tr(hot_toy == MENU_YARN ? W_PLAY_YARN : W_PLAY_SHELL) : tr(W_PLAY), tx, y + 1, hot_toy ? BROWN : DIM);
+    int hot_toy = hot >= 0 && spot[hot].id >= MENU_YARN && spot[hot].id <= MENU_HOLES ? spot[hot].id : 0;
+    text(&cv, hot_toy ? tr(W_PLAY_YARN + hot_toy - MENU_YARN) : tr(W_PLAY), tx, y + 1, hot_toy ? BROWN : DIM);
     y += 11;
     for (int i = cx0; i < cx1; i++) { put(&cv, i, y + TOYS - 4, WOOD2); put(&cv, i, y + TOYS - 3, shade(WOOD2, -.2f)); }
-    int half = (cx1 - cx0) / 2;
-    for (int i = 0; i < 2; i++) {
-        int id = i ? MENU_SHELL : MENU_YARN, sx = cx0 + half * i + half / 2;
+    int third = (cx1 - cx0) / 3;
+    for (int i = 0; i < 3; i++) {
+        int id = MENU_YARN + i, sx = cx0 + third * i + third / 2;
         bool can = info.can_play, lit = is_hot(id) && can;
-        if (can) add(id, cx0 + half * i, y, cx0 + half * (i + 1), y + TOYS);
+        if (can) add(id, cx0 + third * i, y, cx0 + third * (i + 1), y + TOYS);
         u32 tmp[24 * 20]; Canvas t = { 24, 20, tmp }; clear(&t);
         if (i == 0) {                                   // yarn on a string
             line(&t, 15, 5, 12, 9, pal.c['A']);
             sprite_mid(&t, ART_YARN, 12, 16, &pal, false);
-        } else sprite_mid(&t, ART_CRATE_S, 12, 16, &pal, false);
+        } else if (i == 1) sprite_mid(&t, ART_CRATE_S, 12, 16, &pal, false);
+        else sprite_mid(&t, ART_HOLES_S, 12, 17, &pal, false);   // peekaboo holes
         if (!can) for (int p = 0; p < 24 * 20; p++) if (tmp[p]) tmp[p] = mix(tmp[p], PAPER, .6f);
         outline(&t, can ? INK : DIM);
         int lift = lit ? 2 + (int)lroundf(sinf(age * 9) * .7f) : 0;

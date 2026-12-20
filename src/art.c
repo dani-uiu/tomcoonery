@@ -1571,6 +1571,42 @@ const char *const chilis[3] = {
     "..Rr...\n"
     ".Rr....",
 };
+// pop-up holes: the dirt lip in front of each hole, a little thrown dirt, the score
+const char ART_HOLE_LIP[] =
+    ".tT.......................Tt.\n"
+    "tTTT..s...............s..TTTt\n"
+    "tTTTTTTTTTTTTTTTTTTTTTTTTTTTt";
+const char ART_DIRT1[] = "T";
+const char ART_DIRT2[] = "TT\ntt";
+const char ART_STAR_OFF[] =
+    "...w...\n"
+    "...w...\n"
+    "..www..\n"
+    "wwwwwww\n"
+    "..www..\n"
+    "...w...\n"
+    "...w...";
+const char ART_STAR_PING[] =
+    "....Y....\n"
+    "....Y....\n"
+    "...YYY...\n"
+    "..YYWYY..\n"
+    "YYYWWWYYY\n"
+    "..YYWYY..\n"
+    "...YYY...\n"
+    "....Y....\n"
+    "....Y....";
+// for the play board in the menu: him peeking out of a hole, and a star
+const char ART_HOLES_S[] =
+    "..44....44.....Y...\n"
+    ".4154..4514....Y...\n"
+    ".4522222254...YYY..\n"
+    "..22212222..YYYWYYY\n"
+    ".2455145542...YYY..\n"
+    ".4W5554W554....Y...\n"
+    "KKKKKKKKKKKK...Y...\n"
+    "tTKKKKKKKKTt.......\n"
+    "tTTTTTTTTTTt.......";
 const char ART_OLD_PC[] =
     ".CCCCCCCCCC.\n"
     "CCCCCCCCCCCc\n"

@@ -342,6 +342,7 @@ void app_menu(int id, int x, int y) {
     }
     case MENU_YARN: pet_toy(&pet, !pet.toy); break;
     case MENU_SHELL: if (pet.toy) pet_toy(&pet, false); pet_shell(&pet, &world); break;
+    case MENU_HOLES: if (pet.toy) pet_toy(&pet, false); pet_holes(&pet, &world); break;
     case MENU_HOME: if (pet.toy) pet_toy(&pet, false); if (pet.at_home) pet_come_back(&pet, &world); else pet_go_home(&pet); break;
     case MENU_SOUND: save.volume = save.volume ? 0 : 1; save_write(); if (save.volume) sfx(SFX_CLICK); break;
     case MENU_QUIT: if (pet.toy) pet_toy(&pet, false); if (pet.hidden) running = false; else { pet_quit(&pet); quit_t = 3; } break;

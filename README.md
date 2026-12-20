@@ -41,10 +41,11 @@ If you'd rather not have snow on your screen, turn off **Seasons** in the burrow
 
 About snacks: strawberries and donuts go down fine. Raccoons wash their food before eating it. Cotton candy is mostly sugar and air. He learns, eventually.
 
-Two games, under **Play with him**:
+Three games, under **Play with him**:
 
 - **Yarn on a string:** a ball of yarn hangs from your cursor and he goes after it. Hold it low and he jumps for it. Choose it again to put the yarn away.
 - **Which box?:** he hides in one of three boxes and they get shuffled. Click the one you think he's in. If you take too long, his tail gives you a hint. Click him afterwards for another round, a little faster each time you win.
+- **Peekaboo holes:** he digs four holes and pops up out of one at a time. Click him before he ducks back down. Sometimes a sock comes up instead: leave that one alone. Five stars and he comes out to celebrate.
 
 <br clear="right">
 

@@ -85,6 +85,7 @@ extern const char
     ART_NEEDLES[], ART_YARN[], ART_KNIT1[], ART_KNIT2[], ART_KNIT3[], ART_BOOK[], ART_EASEL[], ART_BRUSH[], ART_PALETTE[], ART_GUITAR[], ART_SCOPE[],
     // games
     ART_YARNBALL1[], ART_YARNBALL2[], ART_YARNBALL3[], ART_YARNBALL4[], ART_TANGLE[], ART_CRATE[], ART_TAILTIP[], ART_CRATE_S[],
+    ART_HOLE_LIP[], ART_DIRT1[], ART_DIRT2[], ART_STAR_OFF[], ART_STAR_PING[], ART_HOLES_S[],
     // settings row in the burrow
     ART_OLD_PC[], ART_GLOBE_BIG[];
 extern const char *const size_heads[4];   // smallest to biggest

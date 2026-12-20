@@ -226,7 +226,7 @@ void acts_begin(Pet *p, const World *w) {
         [A_TINY] = {5.5f,5.5f}, [A_PIGEON] = {12,12}, [A_UFO] = {9,9}, [A_REFUND] = {30,30}, [A_SUIT] = {120,120}, [A_TWIN] = {40,40},
         [A_SNOWLOOK] = {6,6}, [A_SNOWMAN] = {9.5f,9.5f}, [A_SKATE] = {10,18}, [A_SNOWBALL] = {4.2f,4.2f}, [A_SLED] = {60,60}, [A_COCOA] = {15,35},
         [A_KNIT] = {20,45}, [A_READ] = {20,50}, [A_PAINT] = {12,20}, [A_GUITAR] = {10,20}, [A_SCOPE] = {15,30},
-        [A_TEASE] = {90,90}, [A_YARN] = {7,9}, [A_SHELL] = {600,600},
+        [A_TEASE] = {90,90}, [A_YARN] = {7,9}, [A_SHELL] = {600,600}, [A_HOLES] = {600,600},
     };
     if (p->dur > 0) return;
     p->dur = rnd(p, len[p->act][0], len[p->act][1]);
@@ -253,6 +253,10 @@ void acts_begin(Pet *p, const World *w) {
     case A_SHELL:
         p->dir = 1; p->shell_cx = keep_on(p, p->x, 62); p->shell_in = 1; p->shell_pick = -1; p->side = 0; p->aux = 0;
         for (int i = 0; i < 3; i++) p->shell_slot[i] = i;
+        break;
+    case A_HOLES:
+        p->dir = 1; p->holes_cx = keep_on(p, p->x, 66); p->holes_w = 0; p->holes_at = 1; p->holes_stars = 0; p->holes_pops = 0;
+        p->holes_hit = 0; p->holes_sock = p->holes_was_sock = false; p->side = 0; p->aux = 0;
         break;
     case A_SCOPE: case A_PAINT: if ((p->dir > 0 ? p->at.x1 - p->x : p->x - p->at.x0) < 40 * p->S) p->dir = -p->dir; break;
     default: break;
@@ -1097,13 +1101,117 @@ void acts_tick(Pet *p, const World *w, float dt) {
         if (t < d) return;
         break;
     }
+    case A_HOLES: {                                     // he pops up out of one of four holes; boop him before he ducks
+        float cx = p->holes_cx, u = t - p->aux;
+        const float UP = 17, DOWN = 56;                 // how far he has sunk: peeking, and gone
+        p->dir = 1;
+        #define AT(i) (cx + HOLES_X[i] * S)
+        if (p->step == 0) {                             // he digs four holes, waves, and hops into one
+            if (p->holes_w <= 0 && fabsf(p->x - cx) > 2 * S && t < 3) { p->dir = cx < p->x ? -1 : 1; stride(p, dt, 60, 12); if ((cx - p->x) * p->dir < 0) p->x = cx; p->aux = t; return; }
+            float was = p->holes_w; p->holes_w = fminf(u, 1);
+            for (int i = 0; i < 4; i++) if (was < i * .15f + .02f && p->holes_w >= i * .15f + .02f) {
+                p->sfx(SFX_PLOP);
+                for (int j = 0; j < 3; j++) emit(p, j ? ART_DIRT1 : ART_DIRT2, (AT(i) - p->x) / S + rnd(p, -6, 6), -3, rnd(p, -30, 30), rnd(p, -90, -50), 260, .5f);
+            }
+            if (u < .9f) { p->x = cx; q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; hands(q, 10, -26 + sinf(c * 12) * 2, -8, -8); q->lookx = 1; return; }
+            float k2 = clampf((u - .9f) / .35f, 0, 1), v = clampf((u - 1.25f) / .4f, 0, 1);
+            p->x = cx + (AT(1) - cx) * k2; hop(q, k2 < 1 ? k2 : fminf(v * 2, 1));
+            if (k2 >= 1) { p->clip = true; p->sink = v < .5f ? 0 : (v - .5f) * 2 * DOWN; q->eyes = EYE_SLY; }
+            if (v >= 1) { p->step = 1; p->aux = t; p->holes_wait = .6f; p->sink = DOWN; p->side = 0; p->sfx(SFX_SWISH); }
+            return;
+        }
+        p->clip = true; p->holes_w = 1;
+        if (p->step == 1) {                             // under the ground, picking a hole
+            p->sink = DOWN;
+            if (p->holes_pops >= 12 || p->holes_stars >= 5) { p->step = 5; p->aux = t; p->side = 0; return; }
+            if (u < p->holes_wait) return;
+            int next = (p->holes_at + 1 + (int)rnd(p, 0, 3) % 3) % 4;
+            p->holes_was_sock = p->holes_sock;
+            p->holes_sock = p->holes_pops > 1 && !p->holes_was_sock && rnd(p, 0, 1) < .25f;
+            p->holes_at = next; p->holes_hit = 0; p->holes_up = fmaxf(.55f, 1.3f - .13f * p->holes_stars);
+            if (!p->holes_sock) p->x = AT(next);
+            p->step = 2; p->aux = t; p->sfx(SFX_POP);
+            return;
+        }
+        if (p->step == 2) {                             // up for a look around, then down again
+            float up = clampf(u / .15f, 0, 1), down = clampf((u - .15f - p->holes_up) / .15f, 0, 1), lv = up * (1 - down);
+            if (p->holes_sock) {                        // only a sock
+                p->sink = DOWN;
+                back(p, thing_art(LOOT_SOCK), (AT(p->holes_at) - p->x) / S, (1 - lv) * 14);
+            } else {
+                p->sink = DOWN - (DOWN - UP) * lv;
+                hands(q, 8, -20, -8, -20); q->lookx = u < .15f + p->holes_up * .5f ? 1 : -1;
+                if (u > p->holes_up - .2f) { q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE; q->lookx = 1; q->head.y = -1; }   // too slow: he laughs
+            }
+            if (down >= 1) { p->holes_pops++; p->step = 1; p->aux = t; p->holes_wait = rnd(p, .35f, 1.1f); }
+            return;
+        }
+        if (p->step == 3) {                             // booped
+            if (!p->side) { p->side = 1; p->holes_stars++; p->sfx(SFX_BOOP); emit(p, ART_STAR_PING, 9, -26 + UP, rnd(p, -10, 10), -30, 0, .5f); }
+            hands(q, 8, -20, -8, -20); q->ears = EAR_FLAT;
+            if (u < .3f) { p->sink = UP; q->eyes = EYE_SQUINT; q->mouth = MOUTH_O; q->head.x = -2; }
+            else {                                      // a moment to see stars, then down he goes
+                float v = clampf((u - .65f) / .35f, 0, 1); p->sink = UP + (DOWN - UP) * v * v; q->eyes = EYE_DIZZY; q->mouth = MOUTH_O;
+                if (p->side == 1) { p->side = 2; for (int i = 0; i < 2; i++) emit(p, ART_STAR, i ? 11 : -10, -22 + UP, i ? 12 : -12, -20, 0, .6f); }
+            }
+            if (u > 1) { p->holes_pops++; p->step = 1; p->aux = t; p->side = 0; p->holes_wait = rnd(p, .4f, 1); }
+            return;
+        }
+        if (p->step == 4) {                             // that was the sock: he pops up somewhere else, very pleased
+            if (!p->side) {
+                p->side = 1; if (p->holes_stars > 0) p->holes_stars--;
+                int other = (p->holes_at + 1 + (int)rnd(p, 0, 3) % 3) % 4;
+                p->x = AT(other); p->sfx(SFX_COO);
+            }
+            float sk = clampf(u / .12f, 0, 1);         // the sock drops back down
+            if (sk < 1) back(p, thing_art(LOOT_SOCK), (AT(p->holes_at) - p->x) / S, sk * 14);
+            float up = clampf((u - .15f) / .2f, 0, 1), down = clampf((u - 1.5f) / .2f, 0, 1), lv = up * (1 - down);
+            p->sink = DOWN - (DOWN - UP - 1) * lv;
+            hands(q, 8, -20, -8, -20); q->eyes = EYE_SLY; q->mouth = MOUTH_SMILE; q->lookx = 1;
+            if (up >= 1 && p->side == 1) { p->side = 2; bubble(p, ART_SYM_BANG, 1); }
+            if (down >= 1) { p->holes_pops++; p->step = 1; p->aux = t; p->side = 0; p->holes_wait = rnd(p, .4f, 1); }
+            return;
+        }
+        bool won = p->holes_stars >= 5;
+        if (p->step == 5) {                             // out he comes: all five, or another go?
+            if (p->holes_sock) { p->holes_sock = false; p->x = AT(p->holes_at); }
+            float v = clampf(u / .45f, 0, 1);
+            p->sink = DOWN * (1 - v); p->clip = v < 1;
+            if (v < 1) { hands(q, 9, -24, -9, -24); return; }
+            float s = u - .45f;
+            if (won) {
+                if (!p->side) { p->side = 1; p->sfx(SFX_TADA); for (int i = 0; i < 6; i++) emit(p, ART_STAR, rnd(p, -22, 22), rnd(p, -56, -40), rnd(p, -40, 40), rnd(p, -60, -10), 60, .9f); }
+                hop(q, fmodf(s * 2.2f, 1)); hands(q, 13, -29, -12, -29); q->eyes = EYE_HAPPY; q->mouth = MOUTH_SMILE;
+                if (s > 2.2f) { p->step = 6; p->aux = t; }
+            } else {
+                if (!p->side) { p->side = 1; bubble(p, ART_SYM_WHAT, 4); }
+                q->lookx = 1; q->eyes = fmodf(s, 2) < 1.8f ? EYE_OPEN : EYE_BLINK; hands(q, 7, -9, -6, -8);
+                if (s > 4.5f) { p->step = 6; p->aux = t; p->bubble_t = 0; }
+            }
+            return;
+        }
+        if (p->step == 6) {                             // fills the holes back in, and that is that
+            p->clip = false; p->sink = 0; p->holes_w = 1 - clampf(u / .7f, 0, 1);
+            q->eyes = EYE_HAPPY; q->mouth = won ? MOUTH_SMILE : MOUTH_NONE;
+            if (u < .7f) return;
+            t = d = p->dur = p->t; break;
+        }
+        if (p->step == 7) {                             // you said yes: back down the hole for another go
+            float v = clampf(u / .45f, 0, 1);
+            hop(q, fminf(v * 2, 1)); p->sink = v < .5f ? 0 : (v - .5f) * 2 * DOWN; q->eyes = EYE_SLY;
+            if (v >= 1) { p->holes_stars = 0; p->holes_pops = 0; p->holes_sock = false; p->step = 1; p->aux = t; p->holes_wait = .6f; p->side = 0; p->sfx(SFX_SWISH); }
+            return;
+        }
+        #undef AT
+        break;
+    }
     default: break;
     }
 
     bool idle = p->act == A_IDLE || p->act == A_SIT || p->act == A_SLEEP || p->act == A_LAPTOP || p->act == A_CAMP;
     if (t < d && !(idle && t > .4f && snack_ledge(p, w))) return;
     if (p->act == A_DANCE && cursor_near(p, w, 220)) { pet_start(p, A_BOW); return; }
-    if (p->act == A_HOLE_OUT || p->act == A_BOOP || p->act == A_EAT || p->act == A_PAWS || p->act == A_BOW || p->act == A_TAIL || p->act == A_YARN || p->act == A_SHELL) { pet_start(p, A_IDLE); p->dur = rnd(p, .8f, 2); }
+    if (p->act == A_HOLE_OUT || p->act == A_BOOP || p->act == A_EAT || p->act == A_PAWS || p->act == A_BOW || p->act == A_TAIL || p->act == A_YARN || p->act == A_SHELL || p->act == A_HOLES) { pet_start(p, A_IDLE); p->dur = rnd(p, .8f, 2); }
     else acts_choose(p, w);
 }
 
@@ -1116,4 +1224,21 @@ void acts_shell_click(Pet *p, const World *w) {
         for (int i = 1; i < 3; i++) if (fabsf(x - SL[p->shell_slot[i]]) < fabsf(x - SL[p->shell_slot[best]])) best = i;
         p->shell_pick = best; p->step = 3; p->aux = p->t; p->side = 0; p->sfx(SFX_CLICK);
     } else if (p->step == 4) { p->bubble_t = 0; p->step = 5; }
+}
+
+// Where the holes are, art pixels from the middle, and how open each one is.
+const float HOLES_X[4] = { -51, -17, 17, 51 };
+float holes_hole_w(const Pet *p, int i) { return 13 * clampf((p->holes_w - i * .15f) / .25f, 0, 1); }
+
+// You clicked during the holes game: did you get him?
+void acts_holes_click(Pet *p, const World *w) {
+    float x = (w->cx - p->holes_cx) / p->S, h = (p->y - w->cy) / p->S;
+    if (p->step == 5 && p->holes_stars < 5 && p->t - p->aux > .6f) { p->bubble_t = 0; p->step = 7; p->aux = p->t; p->side = 0; return; }
+    if (p->step != 2 || h > 40 || h < -6) return;
+    int best = 0;
+    for (int i = 1; i < 4; i++) if (fabsf(x - HOLES_X[i]) < fabsf(x - HOLES_X[best])) best = i;
+    if (best != p->holes_at || fabsf(x - HOLES_X[best]) > 17) return;
+    float u = p->t - p->aux;
+    if (u > .15f + p->holes_up + .08f) return;          // already gone
+    p->step = p->holes_sock ? 4 : 3; p->aux = p->t; p->side = 0;
 }

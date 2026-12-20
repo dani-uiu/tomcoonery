@@ -39,10 +39,11 @@ Si prefieres no tener nieve en la pantalla, apaga **Temporadas** en la madriguer
 
 Sobre los antojitos: las fresas y las donas no dan problema. Los mapaches lavan su comida antes de comérsela. El algodón de azúcar es casi puro aire con azúcar. Ya aprenderá.
 
-Dos juegos, en **Jugar con él**:
+Tres juegos, en **Jugar con él**:
 
 - **Estambre con hilo:** un estambre cuelga de tu cursor y él va tras él. Si lo dejas bajito, salta para atraparlo. Elígelo otra vez para guardar el estambre.
 - **¿En qué caja está?:** se esconde en una de tres cajas y se revuelven. Haz clic en la que creas. Si tardas mucho, su cola te da una pista. Al terminar, haz clic en él para jugar otra vez, un poco más rápido cada vez que ganas.
+- **Hoyitos:** cava cuatro hoyos y se asoma por uno a la vez. Haz clic en él antes de que se esconda. A veces sale un calcetín en su lugar: a ese no le des. Con cinco estrellas sale a festejar.
 
 ## La madriguera
 

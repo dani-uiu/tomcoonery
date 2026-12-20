@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include "rig.h"
 
-enum { MENU_OPEN = 1, MENU_BERRY, MENU_DONUT, MENU_COTTON, MENU_HOME, MENU_SOUND, MENU_QUIT, MENU_YARN, MENU_SHELL };
+enum { MENU_OPEN = 1, MENU_BERRY, MENU_DONUT, MENU_COTTON, MENU_HOME, MENU_SOUND, MENU_QUIT, MENU_YARN, MENU_SHELL, MENU_HOLES };
 
 typedef struct { bool at_home, can_snack, sound, can_play, toy_out; Look look; } MenuInfo;
 

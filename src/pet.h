@@ -3,7 +3,7 @@
 #pragma once
 #include "rig.h"
 
-enum { CW = 176, CH = 172, OX = 88, OY = 112 };         // his canvas, and where his feet are in it
+enum { CW = 240, CH = 172, OX = 120, OY = 112 };       // his canvas (wide enough for the holes game), and where his feet are in it
 
 typedef struct { float x0, x1, y; intptr_t id; float wx; } Ledge; // id 0 is the floor of a monitor
 typedef struct { float x0, y0, x1, y1; } Area;
@@ -34,7 +34,7 @@ typedef enum {
     // hobbies
     A_KNIT, A_READ, A_PAINT, A_GUITAR, A_SCOPE,
     // games
-    A_TEASE, A_YARN, A_SHELL,
+    A_TEASE, A_YARN, A_SHELL, A_HOLES,
     ACTS
 } Act;
 #define ACTS_MAX 64
@@ -93,6 +93,7 @@ typedef struct Pet {
     bool inbox, snatch, at_home, hidden, leaving;
     bool toy, toy_caught;                      // the yarn on your cursor is out; he got it
     float shell_cx; int shell_slot[3], shell_from[3], shell_in, shell_round, shell_swaps, shell_a, shell_b, shell_pick; float shell_u, shell_hint;
+    float holes_cx, holes_w, holes_wait, holes_up; int holes_at, holes_stars, holes_pops, holes_hit; bool holes_sock, holes_was_sock;
 
     // hooks for the outside world
     void (*sfx)(int id);
@@ -112,6 +113,7 @@ void pet_grab(Pet *p, const World *w);
 void pet_snack(Pet *p, int kind, float x, float y);
 void pet_toy(Pet *p, bool on);                         // the ball of yarn on your cursor
 void pet_shell(Pet *p, const World *w);               // three boxes, guess which one he is in
+void pet_holes(Pet *p, const World *w);               // he pops up out of four holes, you boop him
 void pet_go_home(Pet *p);                              // dives down a hole and stays there
 void pet_come_back(Pet *p, const World *w);
 void pet_quit(Pet *p);                                 // the same, for good
@@ -133,6 +135,9 @@ void emit(Pet *p, const char *art, float x, float y, float vx, float vy, float g
 void bubble(Pet *p, const char *symbol, float secs);
 void drop_through(Pet *p, const World *w, float dt);
 void acts_shell_click(Pet *p, const World *w);  // one tick of falling, umbrella or not
+void acts_holes_click(Pet *p, const World *w);
+float holes_hole_w(const Pet *p, int i);        // how open hole i is, in art pixels (half width)
+extern const float HOLES_X[4];                  // where the holes are, art pixels from the middle
 #define OFF ((intptr_t)-1)                              // standing on nothing
 enum { LOOT_EMPTY = -1, LOOT_MISSED = -2 };              // loot_now when his paws are empty
 enum { THING_HAT = LOOT, THING_FURN = LOOT + HATS };      // what he carries: loot, then hats, then furniture
