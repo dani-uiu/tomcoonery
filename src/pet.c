@@ -330,6 +330,17 @@ static void draw_box(const Pet *p, Canvas *c, const Pal *pal) {
     }
 }
 
+// On a window top or the taskbar, in a pose that stays on top of it. Sitting on the edge and fishing hang over it on purpose,
+// and the scenes that dig or climb take care of themselves.
+static bool on_top(const Pet *p) {
+    if (p->on == OFF || p->hidden || p->clip || p->hole || p->inbox) return false;
+    switch (p->act) {
+    case A_SIT: case A_FISH: case A_HELD: case A_COYOTE: case A_CLIMB: case A_RUMMAGE: case A_HOLES: case A_SHELL:
+    case A_HOLE_IN: case A_HOLE_OUT: case A_AWAY: case A_BALLOON: case A_UMBRELLA: case A_FALL: return false;
+    default: return true;
+    }
+}
+
 void pet_draw(const Pet *p, Canvas *c) {
     clear(c);
     if (p->hidden) return;
@@ -341,7 +352,8 @@ void pet_draw(const Pet *p, Canvas *c) {
     Canvas body = { CW, CH, spare };
     bool rot = fabsf(p->pose.rot) > .05f;
 
-    for (int i = 0; i < p->nback; i++) draw_prop(c, &p->back[i], &pal);
+    bool spin = on_top(p) && (p->act == A_DANCE || p->act == A_TAIL);   // he may need lifting; what stands behind him must not move with him
+    if (!spin) for (int i = 0; i < p->nback; i++) draw_prop(c, &p->back[i], &pal);
     for (int i = 0; i < p->nthread; i++) {
         const Thread *t = &p->thread[i];
         line(c, OX + (int)roundf(t->x0), OY + (int)roundf(t->y0), OX + (int)roundf(t->x1), OY + (int)roundf(t->y1), t->c);
@@ -389,6 +401,17 @@ void pet_draw(const Pet *p, Canvas *c) {
     float hx0 = p->act == A_HOLES ? (p->holes_cx - p->x) / p->S : 0;     // the middle of the holes, from his feet
     if (p->act == A_HOLES && p->step >= 1 && p->step <= 4)         // the score, over the holes
         for (int i = 0; i < 5; i++) sprite_mid(c, i < p->holes_stars ? ART_STAR : ART_STAR_OFF, OX + (int)roundf(hx0) + (i - 2) * 10, OY - 46, &pal, false);
+    if (on_top(p)) {                                    // standing on something: nothing reaches into it
+        if (spin) {                                     // spinning on his head or rolling about: up, so his head stays on top
+            int low = -1;
+            for (int y = CH - 1; y > OY && low < 0; y--) for (int x = 0; x < CW; x++) if (c->px[y * CW + x]) { low = y; break; }
+            if (low > OY) { memmove(c->px, c->px + (low - OY) * CW, (size_t)(CH - (low - OY)) * CW * sizeof *c->px); rect(c, 0, CH - (low - OY), CW, low - OY, 0); }
+            static u32 behind[CW * CH]; Canvas b = { CW, CH, behind }; clear(&b);
+            for (int i = 0; i < p->nback; i++) draw_prop(&b, &p->back[i], &pal);
+            for (int i = 0; i < CW * CH; i++) if (!c->px[i] && behind[i]) c->px[i] = behind[i];
+        }
+        rect(c, 0, OY + 1, CW, CH - OY - 1, 0);         // a scarf end or a mitten lies on the window instead of hanging into it
+    }
     outline(c, INK);
     if (p->act == A_HOLES) {                            // four holes, behind whatever sticks out of them
         for (int h = 0; h < 4; h++) {
