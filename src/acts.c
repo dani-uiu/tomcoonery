@@ -850,9 +850,9 @@ void acts_tick(Pet *p, const World *w, float dt) {
         if (!p->step) { p->step = 1; p->aux = p->x; sky_ice(p->on, p->x - 60 * S, p->x + 60 * S, p->y, d + 1); }
         float u = t / 4 * 2 * PI, s = sinf(c * 5);
         p->dir = cosf(u) >= 0 ? 1 : -1; p->x = keep_on(p, p->aux + sinf(u) * 50 * S, 8);
-        q->foot[0] = (V2){ -4 + s * 2, 0 }; q->foot[1] = (V2){ 4 - s * 2, -1 - fmaxf(0, s) * 2 };
+        q->foot[0] = (V2){ -4 + s * 2, -1 }; q->foot[1] = (V2){ 4 - s * 2, -2 - fmaxf(0, s) * 2 };   // up a pixel: the blades rest on the window, not in it
         q->lean = 2; hands(q, 10, -12 + s, -9, -11 - s); q->eyes = EYE_HAPPY; q->lookx = 1;
-        front(p, ART_SKATE, q->foot[0].x, 1); front(p, ART_SKATE, q->foot[1].x + 1, q->foot[1].y + 1);
+        front(p, ART_SKATE, q->foot[0].x, 0); front(p, ART_SKATE, q->foot[1].x + 1, q->foot[1].y + 1);
         if (every(p, .25f, dt)) emit(p, ART_FLAKE3, -6, -1, -20, -6, 40, .5f);
         break;
     }
@@ -870,10 +870,10 @@ void acts_tick(Pet *p, const World *w, float dt) {
         }
         break;
     case A_SLED: {                                      // wheee
-        sit_down(p, false, 0); q->hip = (V2){ -2, -7 }; q->foot[0] = (V2){ 6, -1 }; q->foot[1] = (V2){ 9, -1 };
-        hands(q, 9, -9, 7, -8); q->hands_front = true; q->ears = EAR_FLAT; q->eyes = EYE_HAPPY; q->mouth = MOUTH_O; q->lean = -1;
-        front(p, ART_SLED, 0, 2);
-        if (every(p, .12f, dt)) emit(p, ART_FLAKE3, -12, 3, -30, -14, 80, .5f);
+        sit_down(p, false, 0); q->hip = (V2){ -2, -9 }; q->foot[0] = (V2){ 6, -3 }; q->foot[1] = (V2){ 9, -3 };   // sled and all sit on the window top
+        hands(q, 9, -11, 7, -10); q->hands_front = true; q->ears = EAR_FLAT; q->eyes = EYE_HAPPY; q->mouth = MOUTH_O; q->lean = -1;
+        front(p, ART_SLED, 0, 0);
+        if (every(p, .12f, dt)) emit(p, ART_FLAKE3, -12, 1, -30, -14, 80, .5f);
         float v = fminf(t * 140, 110) * S;
         p->x += p->dir * v * dt;
         if (p->x > p->at.x0 + 10 * S && p->x < p->at.x1 - 10 * S && t < 20) return;
@@ -885,7 +885,7 @@ void acts_tick(Pet *p, const World *w, float dt) {
         bool sip = fmodf(t, 5) > 4;
         hands(q, 8, sip ? -16 : -9, 6, sip ? -15 : -8); q->eyes = sip ? EYE_BLINK : EYE_HAPPY; q->head.y = sip ? 1 : 0;
         hold(p, ART_COCOA, 10, sip ? -13 : -6);
-        front(p, ART_BLANKET, 1, 1);
+        front(p, ART_BLANKET, 1, 0);
         if (every(p, .6f, dt)) emit(p, ART_PUFF2, 11, sip ? -24 : -17, 0, -10, 0, 1.1f);
         break;
     }
