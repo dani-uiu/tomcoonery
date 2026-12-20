@@ -255,7 +255,7 @@ void acts_begin(Pet *p, const World *w) {
         for (int i = 0; i < 3; i++) p->shell_slot[i] = i;
         break;
     case A_HOLES:
-        p->dir = 1; p->holes_cx = keep_on(p, p->x, 66); p->holes_w = 0; p->holes_at = 1; p->holes_stars = 0; p->holes_pops = 0;
+        p->dir = 1; p->holes_cx = keep_on(p, p->x, 70); p->holes_w = 0; p->holes_at = 1; p->holes_stars = 0; p->holes_pops = 0;
         p->holes_hit = 0; p->holes_sock = p->holes_was_sock = false; p->side = 0; p->aux = 0;
         break;
     case A_SCOPE: case A_PAINT: if ((p->dir > 0 ? p->at.x1 - p->x : p->x - p->at.x0) < 40 * p->S) p->dir = -p->dir; break;
