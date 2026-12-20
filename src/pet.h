@@ -121,7 +121,7 @@ bool pet_still(const Pet *p);                          // may be updated lazily
 const char *snack_art(int kind);
 int loot_pick(Pet *p);
 const char *thing_art(int k);                          // loot index, THING_HAT + hat, or THING_FURN + furniture
-bool winter_on(int month, int day);                    // Dec 21 to Mar 20
+bool winter_on(int month, int day);                    // Dec 20 to Mar 20
 
 // shared between pet.c and acts.c
 void acts_begin(Pet *p, const World *w);

@@ -23,7 +23,7 @@ Se hace a un lado cuando un juego, un video o una presentación ocupa toda la pa
 
 ## Invierno
 
-Del 21 de diciembre al 20 de marzo, de vez en cuando nieva en tu escritorio. La nieve se junta encima de tus ventanas y de la barra de tareas, y se derrite después de un rato. Él atrapa copos, hace muñecos de nieve que se quedan ahí hasta que se derrite la nieve, patina, se avienta en trineo por una ventana, toma chocolate caliente tapado con una cobija y de vez en cuando le avienta una bola de nieve a tu cursor. También encuentra gorros de invierno y cosas que solo aparecen en invierno.
+Del 20 de diciembre al 20 de marzo, de vez en cuando nieva en tu escritorio. La nieve se junta encima de tus ventanas y de la barra de tareas, y se derrite después de un rato. Él atrapa copos, hace muñecos de nieve que se quedan ahí hasta que se derrite la nieve, patina, se avienta en trineo por una ventana, toma chocolate caliente tapado con una cobija y de vez en cuando le avienta una bola de nieve a tu cursor. También encuentra gorros de invierno y cosas que solo aparecen en invierno.
 
 Si prefieres no tener nieve en la pantalla, apaga **Temporadas** en la madriguera. Él sigue paseándose como siempre.
 

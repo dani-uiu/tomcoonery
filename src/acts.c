@@ -99,7 +99,7 @@ const char *thing_art(int k) {
     return k >= THING_HAT ? hats[k - THING_HAT].art : loot_art[k];
 }
 
-bool winter_on(int month, int day) { return month == 12 ? day >= 21 : month <= 2 || (month == 3 && day <= 20); }
+bool winter_on(int month, int day) { return month == 12 ? day >= 20 : month <= 2 || (month == 3 && day <= 20); }
 
 static bool winter_hat(int h) { return h >= HAT_EARMUFFS && h <= HAT_ANTLERS; }
 static bool winter_loot(int k) { return k >= LOOT_MITTEN && k <= LOOT_ICICLE; }
