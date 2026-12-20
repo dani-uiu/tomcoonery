@@ -414,6 +414,7 @@ void app_den_opened(void) { if (!pet.hidden && pet.act != A_HOLE_IN) pet_go_home
             static double t0 = -1; static int stage = 0; if (t0 < 0) t0 = t;
             if (stage == 0 && t - t0 > 8 && pet.on != OFF && !pet.hidden) { pet_shell(&pet, &world); stage = 1; }
             if (stage == 1 && t - t0 > 48 && pet.on != OFF && !pet.hidden) { pet_toy(&pet, true); stage = 2; }
+            if (stage == 2 && t - t0 > 62 && pet.on != OFF && !pet.hidden) { pet_toy(&pet, false); pet_holes(&pet, &world); stage = 3; }
         }
         pet_tick(&pet, &world, dt);
         save.cotton = pet.cotton; save.rare_seen = pet.rare_seen;

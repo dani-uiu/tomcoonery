@@ -46,16 +46,20 @@ jobs:
           screencapture -x shot-4.png
           pgrep -x Tomcoonery && echo "still running"
           pkill -x Tomcoonery; sleep 2
-          TOMCOONERY_PLAY=1 build/Tomcoonery.app/Contents/MacOS/Tomcoonery &   # fourth run: the box game, then the yarn on the cursor
+          TOMCOONERY_PLAY=1 build/Tomcoonery.app/Contents/MacOS/Tomcoonery &   # fourth run: the box game, the yarn on the cursor, then the holes
           sleep 12
           screencapture -x shot-5.png
           sleep 28
           screencapture -x shot-6.png
           sleep 16
           screencapture -x shot-7.png
+          sleep 14
+          screencapture -x shot-8.png
+          sleep 3
+          screencapture -x shot-9.png
           pgrep -x Tomcoonery && echo "still running"
           log show --last 1m --predicate 'process == "Tomcoonery" AND (messageType == error OR messageType == fault)' --style compact | tail -20 || true
-          for f in shot-1 shot-2 shot-3 shot-4 shot-5 shot-6 shot-7; do
+          for f in shot-1 shot-2 shot-3 shot-4 shot-5 shot-6 shot-7 shot-8 shot-9; do
             sips -Z 1100 -s format jpeg -s formatOptions 55 $f.png --out $f.jpg >/dev/null
             echo "BEGIN $f"; base64 -i $f.jpg | tr -d '\n'; echo; echo "END $f"
           done
