@@ -22,6 +22,14 @@ jobs:
           $bytes = [IO.File]::ReadAllBytes("Tomcoonery.exe")
           if (-not ([Text.Encoding]::ASCII.GetString($bytes)).Contains("requestedExecutionLevel")) { throw "Manifest is missing" }
           (Get-FileHash Tomcoonery.exe -Algorithm SHA256).Hash
+      - name: Start it and check it keeps running
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\Tomcoonery.exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { throw "Tomcoonery.exe closed by itself (exit code $($p.ExitCode))" }
+          "still running"
+          Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
         with:
           name: windows
