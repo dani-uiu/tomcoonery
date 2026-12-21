@@ -13,6 +13,15 @@ jobs:
       - name: Build
         shell: cmd
         run: build.bat
+      - name: Check the file details and the manifest are inside
+        shell: pwsh
+        run: |
+          $v = (Get-Item Tomcoonery.exe).VersionInfo
+          $v | Format-List CompanyName, ProductName, FileVersion, ProductVersion, LegalCopyright
+          if (-not $v.CompanyName) { throw "CompanyName is missing" }
+          $bytes = [IO.File]::ReadAllBytes("Tomcoonery.exe")
+          if (-not ([Text.Encoding]::ASCII.GetString($bytes)).Contains("requestedExecutionLevel")) { throw "Manifest is missing" }
+          (Get-FileHash Tomcoonery.exe -Algorithm SHA256).Hash
       - uses: actions/upload-artifact@v4
         with:
           name: windows

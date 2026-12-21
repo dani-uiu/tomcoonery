@@ -1,21 +1,28 @@
 #include <winver.h>
 1 ICON "../../res/tomcoonery.ico"
+1 24 "tomcoonery.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,1,1,0
+PRODUCTVERSION 1,1,1,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
     BLOCK "040904B0"
     BEGIN
+      VALUE "CompanyName", "dani-uiu"
       VALUE "FileDescription", "Tomcoonery, a raccoon for your desktop"
-      VALUE "FileVersion", "1.1.0"
-      VALUE "ProductName", "Tomcoonery"
-      VALUE "ProductVersion", "1.1.0"
+      VALUE "FileVersion", "1.1.1"
+      VALUE "InternalName", "Tomcoonery"
+      VALUE "LegalCopyright", "Copyright (c) 2026 dani-uiu. MIT License."
       VALUE "OriginalFilename", "Tomcoonery.exe"
-      VALUE "LegalCopyright", "MIT License"
+      VALUE "ProductName", "Tomcoonery"
+      VALUE "ProductVersion", "1.1.1"
+      VALUE "Comments", "https://tomcoonery.daniui.dev"
     END
   END
   BLOCK "VarFileInfo"
