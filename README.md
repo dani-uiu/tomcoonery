@@ -109,4 +109,4 @@ That gives you `build/Tomcoonery.app` and a zip of it.
 
 ## License
 
-[MIT](LICENSE)
+Source-available, not open source: you can read the code, build it and change it for yourself, but not share or sell copies. Videos and streams are welcome. The full terms are in [LICENSE](LICENSE). Versions up to 1.1.1 were published under MIT and keep it.

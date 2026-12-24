@@ -1,21 +1,63 @@
-MIT License
+Tomcoonery Source-Available License
+Version 1.0, 24 December 2026
 
-Copyright (c) 2026 dani-uiu
+Copyright (c) 2026 dani-uiu. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Tomcoonery is not open source. Its source code is public so that you can read it,
+check it, build it and change it for yourself, under the terms below. "Tomcoonery"
+means the source code in this repository and the programs, images, sounds and
+documents made from it. By using it you accept these terms.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do, at no cost
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Read and study the source code.
+   b. Build Tomcoonery from the source code, change it, and use the result yourself,
+      or inside your own organization, for any purpose, including paid work.
+   c. Use the official copies you obtained from the author or from a store the
+      author chose, and keep backups of them.
+   d. Fork the repository on GitHub, and publish changes there, in order to
+      propose them to the author.
+   e. Publish screenshots, videos, streams, reviews and articles about Tomcoonery,
+      and earn money from them.
+
+2. What you may not do without written permission from the author
+
+   a. Give, sell, rent, sublicense or publish copies of Tomcoonery, changed or not,
+      as source code or as a built program, except as section 1(d) allows.
+   b. Offer Tomcoonery, changed or not, to other people as a hosted service or
+      website.
+   c. Remove or change the copyright and license notices.
+   d. Use the name or the logo of Tomcoonery for another product, or suggest that the
+      author endorses it.
+
+3. Your work is yours
+
+   What you make with Tomcoonery belongs to you. This license claims no rights
+   over it.
+
+4. Contributions
+
+   If you propose a change, you keep your copyright in it, and you give the
+   author a perpetual, worldwide, royalty-free, irrevocable right to use, change,
+   distribute, sell and relicense it as part of Tomcoonery. You confirm that you
+   have the right to do so.
+
+5. Earlier versions and third-party parts
+
+   Copies published before 24 December 2026 under the MIT License
+   keep that license. This license applies to everything published after them.
+   The license does not cover parts made by others, if any: each keeps its own.
+
+6. Ending
+
+   If you break these terms, your rights under this license end. They come back
+   if you fix the problem within 30 days of learning about it.
+
+7. No warranty
+
+   Tomcoonery IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+   AND NONINFRINGEMENT. AS FAR AS THE LAW ALLOWS, THE AUTHOR IS NOT LIABLE FOR ANY
+   CLAIM, DAMAGE OR OTHER LIABILITY ARISING FROM Tomcoonery OR ITS USE.
+
+Nothing here limits rights that the law gives you and that cannot be waived.
